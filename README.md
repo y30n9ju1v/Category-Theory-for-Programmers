@@ -2,7 +2,7 @@
 ## PR 대환영!!!
 
 * 참고
-	* 번역은 gemini 2.5 flash 를 이용하였습니다.
+	* 번역은 gemini 2.5 flash 를 이용하였습니다.
 
 * 코드
 ~~~python
