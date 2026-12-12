@@ -1,0 +1,469 @@
+ifndef::imagesdir[:imagesdir: images]
+ifndef::stem[:stem: latexmath]
+ifndef::xrefstyle[:xrefstyle: short]
+
+[[ch-26-ends-and-coends]]
+== 끝과 쌍대끝
+
+범주 안의 사상에는 여러 가지 직관을 부여할 수 있지만, 대상 latexmath:[a]에서 대상 latexmath:[b]로 가는 사상이 존재한다면 두 대상이 어떤 식으로든 "관계가 있다"는 데는 누구나 동의할 것입니다. 어떤 의미에서 사상은 이 관계에 대한 **증명(proof)**입니다. 사상 자체가 곧 관계인 부분 순서 집합(poset) 범주를 보면 이 점이 분명하게 드러납니다. 일반적으로는 두 대상 사이의 같은 관계에 대해 여러 개의 "증명"이 존재할 수 있습니다. 이 증명들이 모여 이루는 집합이 바로 홈 집합(hom-set)입니다. 대상들을 변화시키면 대상의 쌍을 "증명"들의 집합으로 보내는 사상을 얻게 됩니다. 이 사상은 함자적이며, 첫 번째 인자에 대해서는 반변이고 두 번째 인자에 대해서는 공변입니다. 이를 범주 안의 대상들 사이에 전역적인 관계를 설정하는 것으로 볼 수 있으며, 이 관계를 기술하는 것이 바로 홈 함자입니다.
+
+[stem]
+++++
+\mathcal{C}(-, =) :: \mathcal{C}^{\mathrm{op}} \times \mathcal{C} \to \mathbf{Set}
+++++
+
+일반적으로 이와 같은 형태의 함자는 모두 범주의 대상들 사이에 관계를 설정하는 것으로 해석할 수 있습니다. 관계는 서로 다른 두 범주 latexmath:[\mathcal{C}]와 latexmath:[\mathcal{D}] 사이에도 성립할 수 있습니다. 그러한 관계를 기술하는 함자는 다음과 같은 시그니처를 가지며, 이를 **프로함자(profunctor)**라고 부릅니다.
+
+[stem]
+++++
+p :: \mathcal{D}^{\mathrm{op}} \times \mathcal{C} \to \mathbf{Set}
+++++
+
+수학자들은 이를 latexmath:[\mathcal{C}]에서 latexmath:[\mathcal{D}]로 가는 프로함자라고 부르며(순서가 뒤집혀 있음에 주의하세요), 빗금이 그어진 화살표 기호로 표기합니다.
+
+[stem]
+++++
+\mathcal{C} \nrightarrow \mathcal{D}
+++++
+
+프로함자는 latexmath:[\mathcal{C}]의 대상과 latexmath:[\mathcal{D}]의 대상 사이의 **증명 관련 관계(proof-relevant relation)**로 생각할 수 있으며, 집합의 원소들이 그 관계의 증명을 상징합니다. latexmath:[p\, a\, b]가 공집합이면 latexmath:[a]와 latexmath:[b] 사이에 관계가 없는 것입니다. 물론 관계가 반드시 대칭적일 필요는 없습니다.
+
+또 다른 유용한 직관은 자기 함자를 컨테이너로 보는 아이디어를 일반화하는 것입니다. 타입 ``p a b``의 프로함자 값은 타입 ``a``의 원소로 색인(key)된 ``b``들의 컨테이너로 여길 수 있습니다. 특히 홈 프로함자의 원소는 ``a``에서 ``b``로 가는 함수입니다.
+
+하스켈에서 프로함자는 두 개의 타입 인자를 받는 타입 생성자 ``p``에 ``dimap`` 메서드를 갖춘 것으로 정의합니다. ``dimap``은 한 쌍의 함수를 들어 올리는데, 첫 번째 함수는 "반대" 방향으로 향합니다.
+
+[source,haskell]
+----
+class Profunctor p where
+    dimap :: (c -> a) -> (b -> d) -> p a b -> p c d
+----
+
+프로함자의 함자성이 말하는 바는 이렇습니다. ``a``가 ``b``와 관계가 있다는 증명이 있을 때, ``c``에서 ``a``로 가는 사상과 ``b``에서 ``d``로 가는 사상이 존재한다면 ``c``가 ``d``와 관계가 있다는 증명도 얻을 수 있습니다. 혹은 첫 번째 함수가 새 키를 옛 키로 변환하고, 두 번째 함수가 컨테이너의 내용물을 수정한다고 생각할 수도 있습니다.
+
+하나의 범주 안에서 작동하는 프로함자의 경우, 타입 ``p a a``의 **대각 원소(diagonal element)**들로부터 상당히 많은 정보를 뽑아낼 수 있습니다. 한 쌍의 사상 ``b -> a``와 ``a -> c``만 있으면 ``b``가 ``c``와 관계가 있음을 증명할 수 있습니다. 더 나아가 단 하나의 사상만으로도 비대각(off-diagonal) 값에 도달할 수 있습니다. 예를 들어 사상 ``f pass:[::] a -> b``가 있다면, 쌍 latexmath:[\langle f, \mathrm{id}_b \rangle]를 들어 올려 ``p b b``에서 ``p a b``로 갈 수 있습니다.
+
+[source,haskell]
+----
+dimap f id pbb :: p a b
+----
+
+또는 쌍 latexmath:[\langle \mathrm{id}_a, f \rangle]를 들어 올려 ``p a a``에서 ``p a b``로 갈 수도 있습니다.
+
+[source,haskell]
+----
+dimap id f paa :: p a b
+----
+
+=== 이자연 변환
+
+프로함자도 함자이므로 프로함자 사이의 자연 변환을 표준적인 방식으로 정의할 수 있습니다. 하지만 많은 경우 두 프로함자의 대각 원소들 사이의 사상만 정의해도 충분합니다. 대각 원소를 비대각 원소와 연결하는 두 가지 방법을 반영한 가환 조건을 만족할 때, 이러한 변환을 **이자연 변환(dinatural transformation)**이라고 부릅니다. 함자 범주 latexmath:[[\mathcal{C}^{\mathrm{op}} \times \mathcal{C}, \mathbf{Set}\]]의 두 프로함자 ``p``와 ``q`` 사이의 이자연 변환은 사상족(family of morphisms)
+
+[stem]
+++++
+\alpha_a :: p\, a\, a \to q\, a\, a
+++++
+
+으로서, 임의의 ``f pass:[::] a -> b``에 대해 다음 도식이 가환하도록 합니다.
+
+[[fig-ch26-end]]
+[caption="그림 26-1. "]
+.이자연 변환 latexmath:[\alpha]가 만족해야 하는 육각형 가환 도식
+image::ch26-end.jpg[이자연 변환 alpha가 만족해야 하는 육각형 가환 도식]
+
+이 조건은 자연성 조건보다 엄밀하게 더 약합니다. 만약 latexmath:[\alpha]가 latexmath:[[\mathcal{C}^{\mathrm{op}} \times \mathcal{C}, \mathbf{Set}\]]에서의 자연 변환이었다면, 위 도식은 두 개의 자연성 사각형과 하나의 함자성 조건(프로함자 ``q``가 합성을 보존함)으로 구성할 수 있었을 것입니다.
+
+[[fig-ch26-end-1]]
+[caption="그림 26-2. "]
+.자연 변환의 자연성 사각형 두 개와 함자성으로부터 이자연성 육각형이 유도되는 구조
+image::ch26-end-1.jpg[자연 변환의 자연성 사각형 두 개와 함자성으로부터 이자연성 육각형이 유도되는 구조]
+
+latexmath:[[\mathcal{C}^{\mathrm{op}} \times \mathcal{C}, \mathbf{Set}\]]에서의 자연 변환 latexmath:[\alpha]의 성분은 대상의 쌍으로 색인된 latexmath:[\alpha_{a\, b}]인 반면, 이자연 변환은 각 프로함자의 대각 원소들만 사상하므로 대상 하나로 색인된다는 점에 주목하세요.
+
+=== 끝
+
+이제 범주론의 "대수"에서 일종의 "미적분(calculus)"으로 나아갈 준비가 되었습니다. 끝(end)과 쌍대끝(coend)의 계산법은 전통적인 미적분학에서 아이디어는 물론 표기법까지 빌려 옵니다. 특히 쌍대끝은 무한 합이나 적분으로 이해할 수 있고, 끝은 무한 곱과 비슷합니다. 심지어 디랙 델타 함수(Dirac delta function)를 닮은 개념까지 등장합니다.
+
+**끝(end)**은 극한(limit)에서 함자를 프로함자로 바꾼 일반화입니다. 뿔(cone) 대신 **쐐기(wedge)**를 사용합니다. 쐐기의 밑면은 프로함자 ``p``의 대각 원소들로 이루어집니다. 쐐기의 꼭짓점(apex)은 하나의 대상(여기서는 **Set**-값 프로함자를 다루므로 집합)이며, 옆면들은 꼭짓점을 밑면의 집합들로 보내는 함수족입니다. 이 함수족은 반환 타입에 대해 다형적인 하나의 다형 함수로 생각할 수 있습니다.
+
+[source,haskell]
+----
+α :: forall a . apex -> p a a
+----
+
+뿔과 달리 쐐기 안에는 밑면을 이루는 꼭짓점들을 서로 연결하는 함수가 없습니다. 하지만 앞에서 보았듯이 latexmath:[\mathcal{C}]의 임의의 사상 ``f pass:[::] a -> b``가 주어지면, ``p a a``와 ``p b b``를 모두 공통 집합 ``p a b``로 연결할 수 있습니다. 따라서 다음 도식이 가환하기를 요구합니다.
+
+[[fig-ch26-end-2]]
+[caption="그림 26-3. "]
+.쐐기 조건(wedge condition)을 나타내는 가환 도식
+image::ch26-end-2.jpg[쐐기 조건을 나타내는 가환 도식]
+
+이를 **쐐기 조건(wedge condition)**이라고 부르며, 수식으로 쓰면 다음과 같습니다.
+
+[stem]
+++++
+p\, \mathrm{id}_a\, f \circ \alpha_a = p\, f\, \mathrm{id}_b \circ \alpha_b
+++++
+
+하스켈 표기법으로는 다음과 같습니다.
+
+[source,haskell]
+----
+dimap id f . alpha = dimap f id . alpha
+----
+
+이제 보편 구성을 진행하여, ``p``의 끝을 **보편 쐐기(universal wedge)**로 정의할 수 있습니다. 즉, 집합 ``e``와 함수족 latexmath:[\pi]의 쌍으로서, 꼭짓점이 ``a``이고 함수족이 latexmath:[\alpha]인 임의의 다른 쐐기에 대해 모든 삼각형을 가환하게 만드는 유일한 함수 ``h pass:[::] a -> e``가 존재하는 것입니다.
+
+[stem]
+++++
+\pi_a \circ h = \alpha_a
+++++
+
+[[fig-ch26-end-21]]
+[caption="그림 26-4. "]
+.보편 쐐기로서의 끝(end)과 유일한 인수분해 사상 ``h``
+image::ch26-end-21.jpg[보편 쐐기로서의 끝과 유일한 인수분해 사상 h]
+
+끝을 나타내는 기호는 "적분 변수"를 아래첨자 위치에 둔 적분 기호입니다.
+
+[stem]
+++++
+\int_c p\, c\, c
+++++
+
+latexmath:[\pi]의 성분들은 끝의 **사영 사상(projection map)**이라고 부릅니다.
+
+[stem]
+++++
+\pi_a :: \int_c p\, c\, c \to p\, a\, a
+++++
+
+만약 latexmath:[\mathcal{C}]가 이산 범주(항등 사상 외에 다른 사상이 없는 범주)라면, 끝은 단순히 범주 latexmath:[\mathcal{C}] 전체에 걸친 ``p``의 모든 대각 항목들의 전역 곱(global product)이 된다는 점에 주목하세요. 잠시 뒤에 보겠지만, 더 일반적인 경우에도 끝과 이 곱 사이에는 동등자(equalizer)를 통한 관계가 성립합니다.
+
+하스켈에서 끝 공식은 전칭 양화사(universal quantifier)로 바로 번역됩니다.
+
+[source,haskell]
+----
+forall a. p a a
+----
+
+엄밀히 말하면 이것은 ``p``의 모든 대각 원소들의 곱에 불과하지만, 매개변수성(parametricity) 덕분에 쐐기 조건이 자동으로 만족됩니다(이 주제는 별도의 글에서 다룹니다). 임의의 함수 ``f pass:[::] a -> b``에 대해 쐐기 조건은 다음과 같이 적힙니다.
+
+[source,haskell]
+----
+dimap f id . pi = dimap id f . pi
+----
+
+타입 주석을 붙여 쓰면 다음과 같습니다.
+
+[stem]
+++++
+\mathrm{dimap}\ f\ \mathrm{id}_b \circ \pi_b = \mathrm{dimap}\ \mathrm{id}_a\ f \circ \pi_a
+++++
+
+여기서 등식의 양변은 모두 다음 타입을 갖습니다.
+
+[source,haskell]
+----
+Profunctor p => (forall c. p c c) -> p a b
+----
+
+그리고 ``pi``는 다형 사영 함수입니다.
+
+[source,haskell]
+----
+pi :: Profunctor p => forall c. (forall a. p a a) -> p c c
+pi e = e
+----
+
+여기서는 타입 추론이 자동으로 ``e``의 알맞은 성분을 골라 줍니다.
+
+뿔의 모든 가환 조건을 하나의 자연 변환으로 표현할 수 있었던 것처럼, 쐐기 조건 전체도 하나의 이자연 변환으로 묶을 수 있습니다. 이를 위해 상수 함자 latexmath:[\Delta_c]를 일반화하여, 모든 대상 쌍을 단일 대상 ``c``로 보내고 모든 사상 쌍을 이 대상의 항등 사상으로 보내는 상수 프로함자를 생각합니다. 그러면 쐐기는 바로 이 상수 프로함자에서 프로함자 ``p``로 가는 이자연 변환입니다. 실제로 latexmath:[\Delta_c]가 모든 사상을 하나의 항등 함수로 들어 올린다는 점을 깨달으면 이자연성 육각형이 쐐기 마름모로 줄어듭니다.
+
+끝은 도착 범주가 **Set**이 아닌 경우에도 정의할 수 있지만, 여기서는 **Set**-값 프로함자와 그 끝만 다루겠습니다.
+
+=== 동등자로서의 끝
+
+끝의 정의에 나오는 가환 조건은 동등자(equalizer)를 사용해 적을 수 있습니다. 먼저 두 함수를 정의합시다(이 경우에는 수학 표기법보다 하스켈 표기법이 훨씬 친숙합니다). 이 두 함수는 쐐기 조건에서 한 곳으로 모이는 두 갈래에 해당합니다.
+
+[source,haskell]
+----
+lambda :: Profunctor p => p a a -> (a -> b) -> p a b
+lambda paa f = dimap id f paa
+
+rho :: Profunctor p => p b b -> (a -> b) -> p a b
+rho pbb f = dimap f id pbb
+----
+
+두 함수 모두 프로함자 ``p``의 대각 원소를 다음 타입의 다형 함수로 보냅니다.
+
+[source,haskell]
+----
+type ProdP p = forall a b. (a -> b) -> p a b
+----
+
+함수 ``lambda``와 ``rho``는 타입이 서로 다릅니다. 하지만 ``p``의 모든 대각 원소를 한데 모은 하나의 거대한 곱 타입을 만들면 두 함수의 타입을 통일할 수 있습니다.
+
+[source,haskell]
+----
+newtype DiaProd p = DiaProd (forall a. p a a)
+----
+
+그러면 함수 ``lambda``와 ``rho``는 이 곱 타입에서 출발하는 두 사상을 유도합니다.
+
+[source,haskell]
+----
+lambdaP :: Profunctor p => DiaProd p -> ProdP p
+lambdaP (DiaProd paa) = lambda paa
+
+rhoP :: Profunctor p => DiaProd p -> ProdP p
+rhoP (DiaProd paa) = rho paa
+----
+
+``p``의 끝은 바로 이 두 함수의 동등자입니다. 동등자는 두 함수가 같은 값을 내는 가장 큰 부분집합을 골라낸다는 점을 기억하세요. 이 경우 동등자는 모든 대각 원소들의 곱 가운데 쐐기 도식이 가환하게 되는 부분집합을 골라냅니다.
+
+=== 끝으로서의 자연 변환
+
+끝의 가장 중요한 예시는 자연 변환의 집합입니다. 두 함자 latexmath:[F]와 latexmath:[G] 사이의 자연 변환은 latexmath:[\mathcal{C}(F a, G a)] 꼴의 홈 집합들에서 하나씩 골라낸 사상족입니다. 자연성 조건만 없다면 자연 변환의 집합은 그저 이 모든 홈 집합들의 곱일 것입니다. 실제로 하스켈에서는 다음과 같이 씁니다.
+
+[source,haskell]
+----
+forall a. f a -> g a
+----
+
+하스켈에서 이것만으로 충분한 이유는 매개변수성으로부터 자연성이 자동으로 따라 나오기 때문입니다. 하지만 하스켈 바깥에서는 이런 홈 집합들의 대각 절단면(diagonal section)이 모두 자연 변환이 되지는 않습니다. 그런데 다음 대응
+
+[stem]
+++++
+\langle a, b \rangle \mapsto \mathcal{C}(F a, G b)
+++++
+
+이 프로함자라는 점에 주목하세요. 따라서 그 끝을 살펴보는 것이 자연스럽습니다. 이에 대한 쐐기 조건은 다음과 같습니다.
+
+[[fig-ch26-end1]]
+[caption="그림 26-5. "]
+.프로함자 latexmath:[\mathcal{C}(F -, G =)]의 끝이 만족하는 쐐기 조건과 자연성 조건의 일치
+image::ch26-end1.jpg[프로함자 C(F -, G =)의 끝이 만족하는 쐐기 조건과 자연성 조건의 일치]
+
+집합 latexmath:[\int_c \mathcal{C}(F c, G c)]에서 원소 하나를 골라 봅시다. 두 사영은 이 원소를 특정 변환의 두 성분으로 보냅니다. 이 두 성분을 다음과 같이 부릅시다.
+
+[stem]
+++++
+\begin{aligned}
+\tau_a &:: F a \to G a \\
+\tau_b &:: F b \to G b
+\end{aligned}
+++++
+
+왼쪽 갈래에서는 홈 함자를 이용해 사상 쌍 latexmath:[\langle \mathrm{id}_a, G f \rangle]를 들어 올립니다. 이러한 들어 올림은 사전 합성(pre-composition)과 사후 합성(post-composition)을 동시에 수행하는 것으로 구현된다는 점을 기억하실 것입니다. 들어 올린 쌍을 latexmath:[\tau_a]에 적용하면 다음을 얻습니다.
+
+[stem]
+++++
+G f \circ \tau_a \circ \mathrm{id}_a
+++++
+
+도식의 다른 갈래에서는 다음을 얻습니다.
+
+[stem]
+++++
+\mathrm{id}_b \circ \tau_b \circ F f
+++++
+
+쐐기 조건이 요구하는 이 둘의 등식은 다름 아닌 latexmath:[\tau]에 대한 자연성 조건입니다.
+
+=== 쌍대끝
+
+예상대로 끝의 쌍대는 **쌍대끝(coend)**이라고 부릅니다. 쌍대끝은 쐐기의 쌍대인 **쌍대쐐기(cowedge)**로부터 구성됩니다(영어로는 cow-edge가 아니라 co-wedge로 발음합니다).
+
+[[fig-ch26-end-31]]
+[caption="그림 26-6. "]
+.까칠한 소(An edgy cow)? — 쌍대쐐기(cowedge)를 소재로 한 말장난 삽화
+image::ch26-end-31.jpg[까칠한 소(An edgy cow)? — 쌍대쐐기(cowedge)를 소재로 한 말장난 삽화]
+
+쌍대끝을 나타내는 기호는 "적분 변수"를 위첨자 위치에 둔 적분 기호입니다.
+
+[stem]
+++++
+\int^c p\, c\, c
+++++
+
+끝이 곱과 관련이 있는 것처럼, 쌍대끝은 쌍대곱 또는 합과 관련이 있습니다(이런 점에서 합의 극한인 적분과 닮아 있습니다). 사영 대신, 프로함자의 대각 원소들에서 쌍대끝으로 내려가는 주입(injection)이 존재합니다. 쌍대쐐기 조건만 없다면, 프로함자 ``p``의 쌍대끝은 ``p a a``이거나 ``p b b``이거나 ``p c c``이거나 하는 식이라고 말할 수 있을 것입니다. 혹은 쌍대끝이 집합 ``p a a``가 되게 하는 어떤 ``a``가 존재한다고 말할 수도 있습니다. 끝의 정의에서 썼던 전칭 양화사가 쌍대끝에서는 존재 양화사(existential quantifier)로 바뀝니다.
+
+이 때문에 의사 하스켈(pseudo-Haskell)에서는 쌍대끝을 다음과 같이 정의합니다.
+
+[source,haskell]
+----
+exists a. p a a
+----
+
+하스켈에서 존재 양화사를 인코딩하는 표준 방법은 전칭 양화된 데이터 생성자를 사용하는 것입니다. 따라서 다음과 같이 정의할 수 있습니다.
+
+[source,haskell]
+----
+data Coend p = forall a. Coend (p a a)
+----
+
+이 뒤의 논리는, 어떤 ``a``를 고르든 ``p a a`` 타입족에 속하는 값 하나만 있으면 쌍대끝을 구성할 수 있어야 한다는 것입니다.
+
+끝을 동등자로 정의할 수 있듯, 쌍대끝은 **쌍대동등자(coequalizer)**로 기술할 수 있습니다. 모든 쌍대쐐기 조건은 가능한 모든 함수 ``b -> a``에 대한 ``p a b``들의 거대한 쌍대곱 하나를 취함으로써 요약할 수 있습니다. 하스켈에서는 이를 존재 타입으로 표현합니다.
+
+[source,haskell]
+----
+data SumP p = forall a b. SumP (b -> a) (p a b)
+----
+
+``dimap``으로 함수를 들어 올려 프로함자 ``p``에 적용함으로써 이 합 타입을 평가하는 두 가지 방법이 있습니다.
+
+[source,haskell]
+----
+lambda, rho :: Profunctor p => SumP p -> DiagSum p
+lambda (SumP f pab) = DiagSum (dimap f id pab)
+rho    (SumP f pab) = DiagSum (dimap id f pab)
+----
+
+여기서 ``DiagSum``은 ``p``의 대각 원소들의 합입니다.
+
+[source,haskell]
+----
+data DiagSum p = forall a. DiagSum (p a a)
+----
+
+이 두 함수의 쌍대동등자가 바로 쌍대끝입니다. 쌍대동등자는 ``DiagSum p``에서 같은 인자에 ``lambda``와 ``rho``를 적용해 얻은 값들을 서로 동일한 것으로 간주(동일시, identify)함으로써 얻습니다. 여기서 인자는 함수 ``b -> a``와 ``p a b``의 원소로 이루어진 쌍입니다. ``lambda``와 ``rho``를 적용하면 ``DiagSum p`` 타입의 서로 다를 수도 있는 두 값이 나오는데, 쌍대끝에서는 이 두 값을 같은 것으로 취급하므로 쌍대쐐기 조건이 자동으로 만족됩니다.
+
+집합 안에서 서로 관계있는 원소들을 하나로 동일시하는 과정을 공식적으로는 **몫을 취한다(taking a quotient)**고 합니다. 몫을 정의하려면 반사적(reflexive), 대칭적(symmetric), 추이적(transitive)인 **동치 관계(equivalence relation)** ``~``가 필요합니다.
+
+[stem]
+++++
+\begin{aligned}
+&a \sim a \\
+&a \sim b \implies b \sim a \\
+&a \sim b \text{ 이고 } b \sim c \implies a \sim c
+\end{aligned}
+++++
+
+이러한 관계는 집합을 여러 **동치류(equivalence class)**로 분할합니다. 각 동치류는 서로 관계있는 원소들로 이루어집니다. 각 동치류에서 대표 원소를 하나씩 뽑아 **몫 집합(quotient set)**을 구성합니다. 고전적인 예는 다음 동치 관계를 갖춘 정수 쌍으로 유리수를 정의하는 것입니다.
+
+[stem]
+++++
+(a, b) \sim (c, d) \iff a \cdot d = b \cdot c
+++++
+
+이것이 동치 관계임은 쉽게 확인할 수 있습니다. 쌍 ``(a, b)``는 분수 latexmath:[a/b]로 해석되며, 분자와 분모에 공약수가 있는 분수들은 서로 같은 것으로 동일시됩니다. 유리수는 바로 이러한 분수들의 동치류입니다.
+
+극한과 쌍대극한을 다루었던 앞선 장에서, 홈 함자가 연속(continuous)—즉 극한을 보존—하다는 사실을 기억하실 것입니다. 쌍대적으로 반변 홈 함자는 쌍대극한을 극한으로 바꿉니다. 이 성질들은 각각 극한과 쌍대극한의 일반화인 끝과 쌍대끝으로 그대로 일반화됩니다. 특히 쌍대끝을 끝으로 변환하는 매우 유용한 항등식을 얻습니다.
+
+[stem]
+++++
+\mathbf{Set}\!\left(\int^x p\, x\, x,\, c\right) \cong \int_x \mathbf{Set}(p\, x\, x,\, c)
+++++
+
+이를 의사 하스켈로 살펴봅시다.
+
+[source,haskell]
+----
+(exists x. p x x) -> c ≅ forall x. p x x -> c
+----
+
+이 식은 존재 타입을 인자로 받는 함수가 다형 함수와 동등하다는 사실을 말해 줍니다. 이는 지극히 자연스럽습니다. 그런 함수는 존재 타입 안에 담겨 올 수 있는 어떤 타입이든 모두 처리할 준비가 되어 있어야 하기 때문입니다. 이는 합 타입을 받는 함수가 합에 포함된 각 타입마다 하나씩 처리기(handler)를 둔 튜플, 즉 ``case`` 문으로 구현되어야 한다는 원리와 똑같습니다. 여기서는 합 타입이 쌍대끝으로 바뀌고, 처리기 가족이 끝—곧 다형 함수—이 되었을 뿐입니다.
+
+=== 닌자 요네다 보조정리
+
+요네다 보조정리에 등장하는 자연 변환의 집합은 끝을 이용해 인코딩할 수 있으며, 그 결과 다음과 같은 공식이 얻어집니다.
+
+[stem]
+++++
+\int_z \mathbf{Set}(\mathcal{C}(a, z), F z) \cong F a
+++++
+
+여기에 대응하는 쌍대 공식도 존재합니다.
+
+[stem]
+++++
+\int^z \mathcal{C}(z, a) \times F z \cong F a
+++++
+
+이 항등식은 디랙 델타 함수(latexmath:[a = z]에서 무한대의 봉우리를 갖는 함수 latexmath:[\delta(a - z)], 더 정확히는 초함수(distribution))의 공식을 강하게 연상시킵니다. 여기서 홈 함자가 바로 델타 함수 역할을 합니다.
+
+이 두 항등식을 묶어 때때로 **닌자 요네다 보조정리(Ninja Yoneda lemma)**라고 부릅니다.
+
+두 번째 공식을 증명하기 위해, 두 대상이 동형인 것과 그들의 홈 함자가 동형인 것이 필요충분조건이라는 요네다 매장의 귀결을 사용하겠습니다. 즉, latexmath:[a \cong b]인 것은 다음 타입의 자연 변환
+
+[stem]
+++++
+[\mathcal{C}, \mathbf{Set}](\mathcal{C}(a, -), \mathcal{C}(b, =))
+++++
+
+가운데 동형 사상인 것이 존재하는 것과 동치입니다.
+
+증명하려는 항등식의 좌변을 임의의 대상 ``c``로 가는 홈 함자 안에 집어넣으며 시작합니다.
+
+[stem]
+++++
+\mathbf{Set}\!\left(\int^z \mathcal{C}(z, a) \times F z,\, c\right)
+++++
+
+연속성 논증을 사용하면 쌍대끝을 끝으로 바꿀 수 있습니다.
+
+[stem]
+++++
+\int_z \mathbf{Set}(\mathcal{C}(z, a) \times F z,\, c)
+++++
+
+이제 곱과 지수 대상 사이의 수반을 활용합니다.
+
+[stem]
+++++
+\int_z \mathbf{Set}(\mathcal{C}(z, a),\, c^{F z})
+++++
+
+여기에 요네다 보조정리를 적용해 "적분을 수행"하면 다음을 얻습니다.
+
+[stem]
+++++
+c^{F a}
+++++
+
+(latexmath:[c^{F z}]가 latexmath:[z]에 대해 반변이므로 여기서는 반변 버전의 요네다 보조정리를 사용했다는 점에 주목하세요.) 이 지수 대상은 다음 홈 집합과 동형입니다.
+
+[stem]
+++++
+\mathbf{Set}(F a, c)
+++++
+
+마지막으로 요네다 매장을 적용하면 원하는 동형 관계에 도달합니다.
+
+[stem]
+++++
+\int^z \mathcal{C}(z, a) \times F z \cong F a
+++++
+
+=== 프로함자 합성
+
+프로함자가 관계—더 정확히는 집합 ``p a b``가 ``a``와 ``b``가 관계있다는 증명들의 집합을 나타내는 증명 관련 관계—를 기술한다는 아이디어를 조금 더 탐구해 봅시다. 두 관계 ``p``와 ``q``가 있다면 둘을 합성해 볼 수 있습니다. ``q b c``와 ``p c a``가 모두 비어 있지 않게 하는 중간 대상 ``c``가 존재할 때, ``p`` 뒤에 ``q``를 합성한 관계를 통해 ``a``가 ``b``와 관계있다고 말하겠습니다. 이 새로운 관계의 증명은 개별 관계 증명들의 모든 쌍입니다. 따라서 존재 양화사가 쌍대끝에 대응하고 두 집합의 데카르트 곱이 "증명의 쌍"에 대응한다는 이해를 바탕으로, 프로함자의 합성을 다음 공식으로 정의할 수 있습니다.
+
+[stem]
+++++
+(q \circ p)\, a\, b = \int^c p\, c\, a \times q\, b\, c
+++++
+
+다음은 ``Data.Profunctor.Composition``에서 이름을 약간 바꾸어 가져온 동등한 하스켈 정의입니다.
+
+[source,haskell]
+----
+data Procompose q p a b where
+  Procompose :: q a c -> p c b -> Procompose q p a b
+----
+
+여기서는 일반화된 대수적 자료형(GADT) 문법을 사용했는데, GADT에서는 자유 타입 변수(여기서는 ``c``)가 자동으로 존재 양화됩니다. 따라서 (언커링된) 데이터 생성자 ``Procompose``는 다음과 동등합니다.
+
+[source,haskell]
+----
+exists c. (q a c, p c b)
+----
+
+이렇게 정의한 합성의 단위는 홈 함자이며, 이는 닌자 요네다 보조정리로부터 곧바로 따라 나옵니다. 그러므로 프로함자가 사상 역할을 하는 범주가 존재하는지 물어보는 것이 자연스럽습니다. 답은 '그렇다'이지만, 프로함자 합성의 결합 법칙과 항등 법칙이 모두 자연 동형 사상까지만(up to natural isomorphism) 성립한다는 단서가 붙습니다. 이처럼 법칙이 동형 사상까지 성립하는 범주를 **이중 범주(bicategory)**라고 부릅니다(이는 2-범주보다 더 일반적인 개념입니다). 따라서 대상이 범주이고, 사상이 프로함자이며, 사상 사이의 사상(2-셀이라고도 합니다)이 자연 변환인 이중 범주 **Prof**가 존재합니다. 사실 여기서 한 걸음 더 나아갈 수도 있습니다. 범주 사이의 사상으로 프로함자뿐 아니라 일반 함자도 있기 때문입니다. 이처럼 두 종류의 사상을 갖는 범주를 **더블 범주(double category)**라고 부릅니다.
+
+프로함자는 하스켈의 렌즈(lens) 라이브러리와 화살표(arrow) 라이브러리에서 중요한 역할을 합니다.
+
+=== 도전 과제
+
+. 쌍대끝에 대한 쌍대쐐기 조건(cowedge condition)을 명시적으로 적어 보세요.

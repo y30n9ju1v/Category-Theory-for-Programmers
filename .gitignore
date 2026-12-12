@@ -1,0 +1,6 @@
+# Rendered outputs & OS files
+*.html
+!source/*.html
+*.pdf
+*.epub
+.DS_Store

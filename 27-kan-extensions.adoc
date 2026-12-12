@@ -1,0 +1,543 @@
+ifndef::imagesdir[:imagesdir: images]
+ifndef::stem[:stem: latexmath]
+ifndef::xrefstyle[:xrefstyle: short]
+
+[[ch-27-kan-extensions]]
+== 칸 확장
+
+지금까지 우리는 주로 하나의 범주나 한 쌍의 범주를 다루었습니다. 어떤 경우에는 이런 설정이 다소 제약이 되기도 했습니다. 예를 들어 범주 latexmath:[\mathcal{C}]에서 극한을 정의할 때, 뿔의 밑면을 이루는 패턴의 틀(template)로 인덱스 범주 latexmath:[\mathcal{I}]를 도입했습니다. 그렇다면 뿔의 꼭짓점을 위한 틀로도 또 다른 자명한 범주를 도입하는 편이 자연스러웠을 것입니다. 하지만 당시에는 그 대신 latexmath:[\mathcal{I}]에서 latexmath:[\mathcal{C}]로 가는 상수 함자 latexmath:[\Delta_c]를 사용했습니다.
+
+이제 이 어색함을 바로잡아 보겠습니다. 세 개의 범주를 사용해 극한을 정의해 봅시다. 먼저 인덱스 범주 latexmath:[\mathcal{I}]에서 latexmath:[\mathcal{C}]로 가는 함자 latexmath:[D]에서 시작합니다. 이 함자는 뿔의 밑면을 선택하는 도식 함자(diagram functor)입니다.
+
+[[fig-ch27-kan2]]
+[caption="그림 27-1. "]
+.인덱스 범주에서 범주 C로 가는 도식 함자 D
+image::ch27-kan2.jpg[인덱스 범주에서 범주 C로 가는 도식 함자 D]
+
+여기에 새로 추가할 것은 단 하나의 대상(과 하나의 항등 사상)만을 포함하는 범주 **1**입니다. latexmath:[\mathcal{I}]에서 이 범주 **1**로 가는 함자 latexmath:[K]는 오직 하나뿐입니다. latexmath:[K]는 모든 대상을 **1**의 유일한 대상으로 보내고, 모든 사상을 항등 사상으로 보냅니다. 그리고 **1**에서 latexmath:[\mathcal{C}]로 가는 임의의 함자 latexmath:[F]는 뿔의 꼭짓점이 될 후보 대상을 하나 선택합니다.
+
+[[fig-ch27-kan15]]
+[caption="그림 27-2. "]
+.단원 범주 1을 경유하는 함자 K와 꼭짓점을 선택하는 함자 F
+image::ch27-kan15.jpg[단원 범주 1을 경유하는 함자 K와 꼭짓점을 선택하는 함자 F]
+
+이때 뿔은 latexmath:[F \circ K]에서 latexmath:[D]로 가는 자연 변환 latexmath:[\varepsilon]입니다. latexmath:[F \circ K]가 원래 사용했던 상수 함자 latexmath:[\Delta_c]와 정확히 같은 일을 한다는 점에 주목하세요. 다음 그림은 이 자연 변환을 보여 줍니다.
+
+[[fig-ch27-kan3]]
+[caption="그림 27-3. "]
+.F와 K의 합성에서 D로 가는 자연 변환 ε으로 표현한 뿔
+image::ch27-kan3-e1492120491591.jpg[F와 K의 합성에서 D로 가는 자연 변환 ε으로 표현한 뿔]
+
+이제 이러한 함자 latexmath:[F] 가운데 "가장 좋은" 함자를 골라내는 보편 성질을 정의할 수 있습니다. 이 함자 latexmath:[F]는 **1**을 latexmath:[\mathcal{C}]에서 latexmath:[D]의 극한이 되는 대상으로 대응시키고, latexmath:[F \circ K]에서 latexmath:[D]로 가는 자연 변환 latexmath:[\varepsilon]은 그에 해당하는 사영들을 제공합니다. 이 보편 함자를 latexmath:[K]를 따른 latexmath:[D]의 **오른쪽 칸 확장(right Kan extension)**이라 부르며, latexmath:[\mathrm{Ran}_K D]로 표기합니다.
+
+보편 성질을 공식화해 봅시다. 또 다른 뿔, 즉 또 다른 함자 latexmath:[F']과 latexmath:[F' \circ K]에서 latexmath:[D]로 가는 자연 변환 latexmath:[\varepsilon']이 있다고 가정합시다.
+
+[[fig-ch27-kan31]]
+[caption="그림 27-4. "]
+.또 다른 뿔을 정의하는 함자 F'과 자연 변환 ε'
+image::ch27-kan31-e1492120512209.jpg[또 다른 뿔을 정의하는 함자 F'과 자연 변환 ε']
+
+칸 확장(Kan extension) latexmath:[F = \mathrm{Ran}_K D]가 존재한다면, latexmath:[F']에서 latexmath:[F]로 가는 유일한 자연 변환 latexmath:[\sigma]가 존재하여 latexmath:[\varepsilon']이 latexmath:[\varepsilon]을 통해 인수분해되어야 합니다. 즉, 다음 식이 성립합니다.
+
+[stem]
+++++
+\varepsilon' = \varepsilon \cdot (\sigma \circ K)
+++++
+
+여기서 latexmath:[\sigma \circ K]는 두 자연 변환의 수평 합성입니다(그중 하나는 latexmath:[K] 위의 항등 자연 변환입니다). 이 자연 변환을 다시 latexmath:[\varepsilon]과 수직 합성합니다.
+
+[[fig-ch27-kan5]]
+[caption="그림 27-5. "]
+.자연 변환 σ를 통한 ε'의 인수분해
+image::ch27-kan5.jpg[자연 변환 σ를 통한 ε'의 인수분해]
+
+성분으로 풀어 쓰면, latexmath:[\mathcal{I}]의 대상 latexmath:[i]에 작용할 때 다음과 같습니다.
+
+[stem]
+++++
+\varepsilon'_i = \varepsilon_i \circ \sigma_{K i}
+++++
+
+지금 다루는 경우에서는 latexmath:[\sigma]가 **1**의 유일한 대상에 해당하는 단 하나의 성분만 가집니다. 따라서 이는 실제로 latexmath:[F']이 정의하는 뿔의 꼭짓점에서 latexmath:[\mathrm{Ran}_K D]가 정의하는 보편 뿔의 꼭짓점으로 가는 유일한 사상입니다. 가환 조건 역시 극한의 정의가 요구하는 조건과 정확히 일치합니다.
+
+그런데 중요한 점은, 자명한 범주 **1**을 임의의 범주 latexmath:[\mathcal{A}]로 자유롭게 바꾸어도 오른쪽 칸 확장의 정의가 그대로 성립한다는 것입니다.
+
+=== 오른쪽 칸 확장
+
+함자 latexmath:[K \colon \mathcal{I} \to \mathcal{A}]를 따른 함자 latexmath:[D \colon \mathcal{I} \to \mathcal{C}]의 **오른쪽 칸 확장**은 함자 latexmath:[F \colon \mathcal{A} \to \mathcal{C}](latexmath:[\mathrm{Ran}_K D]로 표기)와 자연 변환
+
+[stem]
+++++
+\varepsilon :: F \circ K \to D
+++++
+
+의 쌍으로서, 임의의 다른 함자 latexmath:[F' \colon \mathcal{A} \to \mathcal{C}]와 자연 변환
+
+[stem]
+++++
+\varepsilon' :: F' \circ K \to D
+++++
+
+에 대해 latexmath:[\varepsilon']을 다음과 같이 인수분해하는 유일한 자연 변환
+
+[stem]
+++++
+\sigma :: F' \to F
+++++
+
+이 존재하는 것을 말합니다.
+
+[stem]
+++++
+\varepsilon' = \varepsilon \cdot (\sigma \circ K)
+++++
+
+말로 풀면 꽤 길어지지만, 다음의 깔끔한 도식으로 한눈에 시각화할 수 있습니다.
+
+[[fig-ch27-kan7]]
+[caption="그림 27-6. "]
+.오른쪽 칸 확장의 보편 성질을 나타내는 도식
+image::ch27-kan7.jpg[오른쪽 칸 확장의 보편 성질을 나타내는 도식]
+
+이를 흥미롭게 바라보는 한 가지 방법은, 칸 확장이 어떤 의미에서 "함자 곱셈"의 역연산처럼 작동한다는 점에 주목하는 것입니다. 어떤 저자들은 아예 latexmath:[\mathrm{Ran}_K D] 대신 latexmath:[D / K]라는 표기를 쓰기도 합니다. 실제로 이 표기법을 쓰면 오른쪽 칸 확장의 **쌍대단위(counit)**라고도 불리는 latexmath:[\varepsilon]의 정의가 단순한 약분처럼 보입니다.
+
+[stem]
+++++
+\varepsilon :: D / K \circ K \to D
+++++
+
+칸 확장에는 또 다른 해석도 있습니다. 함자 latexmath:[K]가 범주 latexmath:[\mathcal{I}]를 범주 latexmath:[\mathcal{A}] 안에 매장(embed)한다고 생각해 봅시다. 가장 단순한 경우로 latexmath:[\mathcal{I}]가 latexmath:[\mathcal{A}]의 부분 범주일 수 있습니다. 이때 latexmath:[\mathcal{I}]를 latexmath:[\mathcal{C}]로 보내는 함자 latexmath:[D]가 있습니다. 그렇다면 latexmath:[D]를 latexmath:[\mathcal{A}] 전체에서 정의되는 함자 latexmath:[F]로 확장할 수 있을까요? 이상적으로는 합성 latexmath:[F \circ K]가 latexmath:[D]와 동형이 되도록 확장하는 것이 좋을 것입니다. 다시 말해 latexmath:[F]가 latexmath:[D]의 정의역을 latexmath:[\mathcal{A}]로 넓히는 셈입니다. 하지만 완전한 동형 사상을 요구하는 것은 대개 너무 지나친 조건이므로, 그 절반만 요구해도 충분합니다. 바로 latexmath:[F \circ K]에서 latexmath:[D]로 가는 단방향 자연 변환 latexmath:[\varepsilon]입니다(왼쪽 칸 확장은 반대 방향을 선택합니다).
+
+[[fig-ch27-kan6]]
+[caption="그림 27-7. "]
+.부분 범주 I에서 정의된 함자 D를 범주 A 전체로 확장하는 직관
+image::ch27-kan6.jpg[부분 범주 I에서 정의된 함자 D를 범주 A 전체로 확장하는 직관]
+
+물론 극한의 예에서처럼 함자 latexmath:[K]가 대상에 대해 단사가 아니거나 홈 집합에 대해 충실(faithful)하지 않으면 이런 매장 그림은 깨집니다. 그런 경우 칸 확장은 소실된 정보를 최대한 외삽(extrapolate)하려 애쓰는 역할을 합니다.
+
+=== 수반으로서의 칸 확장
+
+이제 (고정된 latexmath:[K]에 대해) 임의의 latexmath:[D]마다 오른쪽 칸 확장이 존재한다고 가정해 봅시다. 그러면 (latexmath:[D] 자리에 대시를 넣은) latexmath:[\mathrm{Ran}_K -]는 함자 범주 latexmath:[[\mathcal{I}, \mathcal{C}\]]에서 함자 범주 latexmath:[[\mathcal{A}, \mathcal{C}\]]로 가는 함자가 됩니다. 알고 보면 이 함자는 전합성(precomposition) 함자 latexmath:[-\circ K]의 오른쪽 수반입니다. 전합성 함자는 latexmath:[[\mathcal{A}, \mathcal{C}\]]의 함자들을 latexmath:[[\mathcal{I}, \mathcal{C}\]]의 함자들로 보냅니다. 이 수반 관계는 다음과 같습니다.
+
+[stem]
+++++
+[\mathcal{I}, \mathcal{C}](F' \circ K, D) \cong [\mathcal{A}, \mathcal{C}](F', \mathrm{Ran}_K D)
+++++
+
+이는 앞에서 latexmath:[\varepsilon']이라 불렀던 모든 자연 변환이 latexmath:[\sigma]라 불렀던 유일한 자연 변환과 일대일로 대응한다는 사실을 다시 표현한 것에 불과합니다.
+
+[[fig-ch27-kan92]]
+[caption="그림 27-8. "]
+.전합성 함자와 오른쪽 칸 확장 사이의 수반 관계
+image::ch27-kan92.jpg[전합성 함자와 오른쪽 칸 확장 사이의 수반 관계]
+
+더 나아가 범주 latexmath:[\mathcal{I}]를 latexmath:[\mathcal{C}]와 같게 택하면, latexmath:[D] 자리에 항등 함자 latexmath:[I_{\mathcal{C}}]를 대입할 수 있습니다. 그러면 다음 항등식을 얻습니다.
+
+[stem]
+++++
+[\mathcal{C}, \mathcal{C}](F' \circ K, I_{\mathcal{C}}) \cong [\mathcal{A}, \mathcal{C}](F', \mathrm{Ran}_K I_{\mathcal{C}})
+++++
+
+이제 latexmath:[F']을 latexmath:[\mathrm{Ran}_K I_{\mathcal{C}}]로 택해 봅시다. 그러면 우변에 항등 자연 변환이 포함되고, 이에 대응하여 좌변에서는 다음과 같은 자연 변환을 얻습니다.
+
+[stem]
+++++
+\varepsilon :: \mathrm{Ran}_K I_{\mathcal{C}} \circ K \to I_{\mathcal{C}}
+++++
+
+이 식은 다음 수반의 쌍대단위와 무척 닮아 있습니다.
+
+[stem]
+++++
+\mathrm{Ran}_K I_{\mathcal{C}} \dashv K
+++++
+
+실제로 함자 latexmath:[K]를 따른 항등 함자의 오른쪽 칸 확장은 latexmath:[K]의 왼쪽 수반을 계산하는 데 사용할 수 있습니다. 이를 위해서는 한 가지 조건이 더 필요한데, 바로 오른쪽 칸 확장이 함자 latexmath:[K]에 의해 보존되어야 한다는 점입니다. 확장이 보존된다는 것은, 어떤 함자에 latexmath:[K]를 합성한 뒤 칸 확장을 계산한 결과가 원래 칸 확장에 latexmath:[K]를 합성한 결과와 같음을 뜻합니다. 지금 경우 이 조건은 다음과 같이 단순해집니다.
+
+[stem]
+++++
+K \circ \mathrm{Ran}_K I_{\mathcal{C}} \cong \mathrm{Ran}_K K
+++++
+
+latexmath:[K]로 나누는 표기법을 사용하면 이 수반 관계를 다음과 같이 쓸 수 있습니다.
+
+[stem]
+++++
+I / K \dashv K
+++++
+
+이는 수반이 일종의 역(inverse)을 기술한다는 우리의 직관을 다시 확인해 줍니다. 그리고 보존 조건은 다음과 같이 됩니다.
+
+[stem]
+++++
+K \circ I / K \cong K / K
+++++
+
+어떤 함자를 자기 자신을 따라 오른쪽 칸 확장한 latexmath:[K / K]를 **쌍대밀도 모나드(codensity monad)**라고 부릅니다.
+
+이 수반 공식은 매우 중요한 결과입니다. 곧 살펴보겠지만 끝(과 쌍대끝)을 이용해 칸 확장을 계산할 수 있으므로, 오른쪽 수반과 왼쪽 수반을 찾는 실용적인 수단을 얻게 되기 때문입니다.
+
+=== 왼쪽 칸 확장
+
+쌍대 구성을 적용하면 **왼쪽 칸 확장(left Kan extension)**을 얻습니다. 직관을 쌓기 위해 쌍대극한의 정의에서 출발해 단원 범주 **1**을 사용하도록 구조를 바꾸어 봅시다. 함자 latexmath:[D \colon \mathcal{I} \to \mathcal{C}]로 쌍대뿔의 밑면을 만들고, 함자 latexmath:[F \colon \mathbf{1} \to \mathcal{C}]로 꼭짓점을 선택합니다.
+
+[[fig-ch27-kan81]]
+[caption="그림 27-9. "]
+.쌍대뿔의 밑면을 선택하는 도식 함자 D와 꼭짓점을 선택하는 함자 F
+image::ch27-kan81.jpg[쌍대뿔의 밑면을 선택하는 도식 함자 D와 꼭짓점을 선택하는 함자 F]
+
+쌍대뿔의 옆면, 즉 주입들은 latexmath:[D]에서 latexmath:[F \circ K]로 가는 자연 변환 latexmath:[\eta]의 성분들입니다.
+
+[[fig-ch27-kan10a]]
+[caption="그림 27-10. "]
+.D에서 F ∘ K로 가는 자연 변환 η으로 표현한 쌍대뿔
+image::ch27-kan10a.jpg[D에서 F ∘ K로 가는 자연 변환 η으로 표현한 쌍대뿔]
+
+쌍대극한은 보편 쌍대뿔입니다. 따라서 임의의 다른 함자 latexmath:[F']과 자연 변환
+
+[stem]
+++++
+\eta' :: D \to F' \circ K
+++++
+
+에 대해,
+
+[[fig-ch27-kan10b]]
+[caption="그림 27-11. "]
+.또 다른 쌍대뿔을 정의하는 함자 F'과 자연 변환 η'
+image::ch27-kan10b.jpg[또 다른 쌍대뿔을 정의하는 함자 F'과 자연 변환 η']
+
+latexmath:[F]에서 latexmath:[F']으로 가는 유일한 자연 변환 latexmath:[\sigma]가 존재하여
+
+[[fig-ch27-kan14]]
+[caption="그림 27-12. "]
+.F에서 F'으로 가는 유일한 자연 변환 σ
+image::ch27-kan14.jpg[F에서 F'으로 가는 유일한 자연 변환 σ]
+
+다음 식을 만족합니다.
+
+[stem]
+++++
+\eta' = (\sigma \circ K) \cdot \eta
+++++
+
+이를 도식으로 나타내면 다음과 같습니다.
+
+[[fig-ch27-kan112]]
+[caption="그림 27-13. "]
+.자연 변환 σ를 통한 η'의 인수분해
+image::ch27-kan112.jpg[자연 변환 σ를 통한 η'의 인수분해]
+
+단원 범주 **1**을 임의의 범주 latexmath:[\mathcal{A}]로 바꾸면, 이 정의는 자연스럽게 latexmath:[\mathrm{Lan}_K D]로 표기하는 왼쪽 칸 확장의 정의로 일반화됩니다.
+
+[[fig-ch27-kan12]]
+[caption="그림 27-14. "]
+.왼쪽 칸 확장의 보편 성질을 나타내는 도식
+image::ch27-kan12.jpg[왼쪽 칸 확장의 보편 성질을 나타내는 도식]
+
+자연 변환
+
+[stem]
+++++
+\eta :: D \to \mathrm{Lan}_K D \circ K
+++++
+
+은 왼쪽 칸 확장의 **단위(unit)**라고 부릅니다.
+
+앞에서와 마찬가지로 자연 변환 사이의 일대일 대응
+
+[stem]
+++++
+\eta' = (\sigma \circ K) \cdot \eta
+++++
+
+을 다음과 같은 수반으로 다시 쓸 수 있습니다.
+
+[stem]
+++++
+[\mathcal{A}, \mathcal{C}](\mathrm{Lan}_K D, F') \cong [\mathcal{I}, \mathcal{C}](D, F' \circ K)
+++++
+
+즉, latexmath:[K]와의 전합성에 대해 왼쪽 칸 확장은 왼쪽 수반이고, 오른쪽 칸 확장은 오른쪽 수반입니다.
+
+항등 함자의 오른쪽 칸 확장으로 latexmath:[K]의 왼쪽 수반을 계산할 수 있었듯이, 항등 함자의 왼쪽 칸 확장은 latexmath:[K]의 오른쪽 수반이 됩니다(이때 latexmath:[\eta]는 이 수반의 단위가 됩니다).
+
+[stem]
+++++
+K \dashv \mathrm{Lan}_K I_{\mathcal{C}}
+++++
+
+두 결과를 합치면 다음과 같습니다.
+
+[stem]
+++++
+\mathrm{Ran}_K I_{\mathcal{C}} \dashv K \dashv \mathrm{Lan}_K I_{\mathcal{C}}
+++++
+
+=== 끝으로 표현한 칸 확장
+
+칸 확장의 진정한 위력은 끝(과 쌍대끝)을 이용해 직접 계산할 수 있다는 데서 나옵니다. 단순화를 위해 도착 범주 latexmath:[\mathcal{C}]가 **Set**인 경우에 집중하겠지만, 이 공식들은 임의의 범주로 확장할 수 있습니다.
+
+칸 확장으로 함자의 작용을 원래 정의역 밖으로 확장한다는 아이디어를 다시 떠올려 봅시다. latexmath:[K]가 latexmath:[\mathcal{I}]를 latexmath:[\mathcal{A}] 안에 매장하고, 함자 latexmath:[D]가 latexmath:[\mathcal{I}]를 **Set**으로 보낸다고 합시다. latexmath:[K]의 치역(image) 안에 있는 대상 latexmath:[a], 즉 latexmath:[a = K i]인 대상에 대해서는 확장된 함자가 latexmath:[a]를 latexmath:[D i]로 보낸다고 말하면 그만입니다. 문제는 latexmath:[K]의 치역 밖에 있는 latexmath:[\mathcal{A}]의 대상들을 어떻게 처리하느냐입니다. 핵심 아이디어는 그런 대상들도 latexmath:[K]의 치역에 속한 모든 대상과 수많은 사상으로 연결되어 있을 수 있다는 점입니다. 함자는 이러한 사상들을 보존해야 합니다. 대상 latexmath:[a]에서 latexmath:[K]의 치역으로 향하는 모든 사상의 집합은 다음 홈 함자로 특징지어집니다.
+
+[stem]
+++++
+\mathcal{A}(a, K -)
+++++
+
+[[fig-ch27-kan13]]
+[caption="그림 27-15. "]
+.대상 a에서 함자 K의 치역으로 향하는 사상들을 포착하는 홈 함자 A(a, K -)
+image::ch27-kan13.jpg[대상 a에서 함자 K의 치역으로 향하는 사상들을 포착하는 홈 함자 A(a, K -)]
+
+이 홈 함자는 두 함자의 합성이라는 점에 주목하세요.
+
+[stem]
+++++
+\mathcal{A}(a, K -) = \mathcal{A}(a, -) \circ K
+++++
+
+오른쪽 칸 확장은 함자 합성의 오른쪽 수반입니다.
+
+[stem]
+++++
+[\mathcal{I}, \mathbf{Set}](F' \circ K, D) \cong [\mathcal{A}, \mathbf{Set}](F', \mathrm{Ran}_K D)
+++++
+
+이제 latexmath:[F']을 홈 함자로 치환해 봅시다.
+
+[stem]
+++++
+[\mathcal{I}, \mathbf{Set}](\mathcal{A}(a, -) \circ K, D) \cong [\mathcal{A}, \mathbf{Set}](\mathcal{A}(a, -), \mathrm{Ran}_K D)
+++++
+
+합성을 풀어 쓰면 다음과 같습니다.
+
+[stem]
+++++
+[\mathcal{I}, \mathbf{Set}](\mathcal{A}(a, K -), D) \cong [\mathcal{A}, \mathbf{Set}](\mathcal{A}(a, -), \mathrm{Ran}_K D)
+++++
+
+우변은 요네다 보조정리를 사용해 간단히 줄일 수 있습니다.
+
+[stem]
+++++
+[\mathcal{I}, \mathbf{Set}](\mathcal{A}(a, K -), D) \cong \mathrm{Ran}_K D \, a
+++++
+
+이제 자연 변환의 집합을 끝으로 다시 쓰면, 오른쪽 칸 확장을 계산하는 매우 편리한 공식을 얻습니다.
+
+[stem]
+++++
+\mathrm{Ran}_K D \, a \cong \int_i \mathbf{Set}(\mathcal{A}(a, K i), D i)
+++++
+
+왼쪽 칸 확장에도 쌍대끝으로 표현되는 유사한 공식이 있습니다.
+
+[stem]
+++++
+\mathrm{Lan}_K D \, a = \int^i \mathcal{A}(K i, a) \times D i
+++++
+
+이 공식이 정말로 성립하는지 확인하기 위해, 이 식이 실제로 함자 합성의 왼쪽 수반임을 보여 봅시다.
+
+[stem]
+++++
+[\mathcal{A}, \mathbf{Set}](\mathrm{Lan}_K D, F') \cong [\mathcal{I}, \mathbf{Set}](D, F' \circ K)
+++++
+
+좌변에 공식을 대입합니다.
+
+[stem]
+++++
+[\mathcal{A}, \mathbf{Set}]\left(\int^i \mathcal{A}(K i, -) \times D i, F'\right)
+++++
+
+이것은 자연 변환의 집합이므로 끝으로 다시 쓸 수 있습니다.
+
+[stem]
+++++
+\int_a \mathbf{Set}\left(\int^i \mathcal{A}(K i, a) \times D i, F' a\right)
+++++
+
+홈 함자의 연속성을 이용하면 쌍대끝을 끝으로 바꾸어 밖으로 꺼낼 수 있습니다.
+
+[stem]
+++++
+\int_a \int_i \mathbf{Set}(\mathcal{A}(K i, a) \times D i, F' a)
+++++
+
+곱-지수 수반을 적용합니다.
+
+[stem]
+++++
+\int_a \int_i \mathbf{Set}\left(\mathcal{A}(K i, a), (F' a)^{D i}\right)
+++++
+
+지수 대상은 대응하는 홈 집합과 동형입니다.
+
+[stem]
+++++
+\int_a \int_i \mathbf{Set}(\mathcal{A}(K i, a), \mathbf{Set}(D i, F' a))
+++++
+
+**푸비니 정리(Fubini theorem)**를 이용하면 두 끝의 순서를 바꿀 수 있습니다.
+
+[stem]
+++++
+\int_i \int_a \mathbf{Set}(\mathcal{A}(K i, a), \mathbf{Set}(D i, F' a))
+++++
+
+안쪽의 끝은 두 함자 사이의 자연 변환 집합을 나타내므로 요네다 보조정리를 적용할 수 있습니다.
+
+[stem]
+++++
+\int_i \mathbf{Set}(D i, F'(K i))
+++++
+
+이것은 정확히 증명하려 했던 수반의 우변을 이루는 자연 변환의 집합입니다.
+
+[stem]
+++++
+[\mathcal{I}, \mathbf{Set}](D, F' \circ K)
+++++
+
+이처럼 끝과 쌍대끝, 그리고 요네다 보조정리를 활용한 계산은 끝의 "미적분(calculus)"에서 매우 전형적인 기법입니다.
+
+=== 하스켈로 구현하는 칸 확장
+
+칸 확장의 끝/쌍대끝 공식은 하스켈로 손쉽게 옮길 수 있습니다. 먼저 오른쪽 칸 확장부터 살펴봅시다.
+
+[stem]
+++++
+\mathrm{Ran}_K D \, a \cong \int_i \mathbf{Set}(\mathcal{A}(a, K i), D i)
+++++
+
+끝을 전칭 양화사(universal quantifier)로, 홈 집합을 함수 타입으로 바꿉니다.
+
+[source,haskell]
+----
+newtype Ran k d a = Ran (forall i. (a -> k i) -> d i)
+----
+
+이 정의를 들여다보면 ``Ran``은 함수가 적용될 타입 ``a``의 값과, 두 함자 ``k``와 ``d`` 사이의 자연 변환을 담고 있어야 한다는 점이 분명해집니다. 예를 들어 ``k``가 트리 함자이고 ``d``가 리스트 함자이며, 여러분에게 ``Ran Tree [] String`` 값이 주어졌다고 합시다. 여기에 다음 함수를 넘기면
+
+[source,haskell]
+----
+f :: String -> Tree Int
+----
+
+``Int``의 리스트를 돌려받게 됩니다. 오른쪽 칸 확장은 여러분이 넘긴 함수로 트리를 만든 뒤, 그것을 리스트로 다시 포장해 줍니다. 예를 들어 문자열에서 파스 트리(parse tree)를 생성하는 파서를 넘기면, 그 트리를 깊이 우선 탐색한 결과에 해당하는 리스트를 얻게 됩니다.
+
+함자 ``d``를 항등 함자로 치환하면 오른쪽 칸 확장으로 주어진 함자의 왼쪽 수반을 계산할 수 있습니다. 그러면 함자 ``k``의 왼쪽 수반은 다음과 같은 타입의 다형 함수 집합으로 표현됩니다.
+
+[source,haskell]
+----
+forall i. (a -> k i) -> i
+----
+
+``k``가 모노이드 범주에서 오는 망각 함자라고 가정해 봅시다. 그러면 전칭 양화사는 모든 모노이드에 걸쳐 작용합니다. 물론 하스켈에서는 모노이드 법칙까지 타입으로 표현할 수는 없지만, 다음 정의는 그 결과로 얻어지는 자유 함자의 꽤 괜찮은 근사입니다(망각 함자 ``k``는 대상에 대해 항등입니다).
+
+[source,haskell]
+----
+type Lst a = forall i. Monoid i => (a -> i) -> i
+----
+
+예상대로 이 타입은 자유 모노이드, 즉 하스켈 리스트를 생성합니다.
+
+[source,haskell]
+----
+toLst :: [a] -> Lst a
+toLst as = \f -> foldMap f as
+
+fromLst :: Lst a -> [a]
+fromLst f = f (\a -> [a])
+----
+
+왼쪽 칸 확장은 쌍대끝입니다.
+
+[stem]
+++++
+\mathrm{Lan}_K D \, a = \int^i \mathcal{A}(K i, a) \times D i
+++++
+
+따라서 존재 양화사(existential quantifier)로 번역됩니다. 기호로 쓰면 다음과 같습니다.
+
+[source,haskell]
+----
+Lan k d a = exists i. (k i -> a, d i)
+----
+
+하스켈에서는 GADT를 사용하거나 전칭 양화된 데이터 생성자를 사용해 이를 인코딩할 수 있습니다.
+
+[source,haskell]
+----
+data Lan k d a = forall i. Lan (k i -> a) (d i)
+----
+
+이 자료구조를 해석해 보면, 명시되지 않은 어떤 ``i``들의 컨테이너를 받아 ``a``를 만들어 내는 함수와, 바로 그 ``i``들의 컨테이너를 함께 담고 있는 구조입니다. ``i``가 무엇인지 전혀 알 수 없으므로, 이 자료구조로 할 수 있는 유일한 일은 ``i``들의 컨테이너를 꺼낸 뒤 자연 변환을 이용해 함자 ``k``가 정의하는 컨테이너로 다시 포장하고, 그 함수를 호출해 ``a``를 얻는 것뿐입니다. 예를 들어 ``d``가 트리이고 ``k``가 리스트라면, 트리를 직렬화해서 리스트로 만든 뒤 그 리스트로 함수를 호출해 ``a``를 얻을 수 있습니다.
+
+왼쪽 칸 확장은 함자의 오른쪽 수반을 계산하는 데 사용할 수 있습니다. 곱 함자의 오른쪽 수반이 지수 대상이라는 사실을 알고 있으므로, 칸 확장을 이용해 이를 구현해 봅시다.
+
+[source,haskell]
+----
+type Exp a b = Lan ((,) a) I b
+----
+
+이 타입은 실제로 함수 타입과 동형이며, 다음 한 쌍의 함수가 이를 증명합니다.
+
+[source,haskell]
+----
+toExp :: (a -> b) -> Exp a b
+toExp f = Lan (f . fst) (I ())
+
+fromExp :: Exp a b -> (a -> b)
+fromExp (Lan f (I x)) = \a -> f (a, x)
+----
+
+앞에서 일반적인 경우에 대해 설명했던 단계를 그대로 밟았다는 점에 주목하세요. (1) ``x``가 담긴 컨테이너(여기서는 단순한 자명한 항등 컨테이너)와 함수 ``f``를 꺼내고, (2) 항등 함자와 쌍 함자 사이의 자연 변환을 이용해 컨테이너를 다시 포장한 다음, (3) 함수 ``f``를 호출했습니다.
+
+=== 자유 함자
+
+칸 확장의 흥미로운 응용 중 하나는 **자유 함자(free functor)**의 구성입니다. 이는 다음과 같은 실용적인 문제에 대한 해법입니다. 어떤 타입 생성자, 즉 대상에 대한 사상(mapping)이 있다고 합시다. 이 타입 생성자를 바탕으로 함자를 정의할 수 있을까요? 다시 말해, 사상에 대한 대응을 정의해 이 타입 생성자를 온전한 자기 함자로 확장할 수 있을까요?
+
+핵심 통찰은 타입 생성자를 정의역이 이산 범주인 함자로 기술할 수 있다는 점입니다. 이산 범주에는 항등 사상 외에 다른 사상이 전혀 없습니다. 범주 latexmath:[\mathcal{C}]가 주어지면 항등 사상이 아닌 모든 사상을 단순히 버리는 것만으로 언제든 이산 범주 latexmath:[|\mathcal{C}|]를 구성할 수 있습니다. 그러면 latexmath:[|\mathcal{C}|]에서 latexmath:[\mathcal{C}]로 가는 함자 latexmath:[F]는 단순한 대상들의 대응, 즉 하스켈에서 타입 생성자라 부르는 것이 됩니다. 또한 latexmath:[|\mathcal{C}|]를 latexmath:[\mathcal{C}]로 주입하는 표준 함자 latexmath:[J]가 존재하는데, 이는 대상(과 항등 사상)에 대해 항등입니다. 이때 latexmath:[J]를 따른 latexmath:[F]의 왼쪽 칸 확장이 존재한다면, 이는 latexmath:[\mathcal{C}]에서 latexmath:[\mathcal{C}]로 가는 함자가 됩니다.
+
+[stem]
+++++
+\mathrm{Lan}_J F \, a = \int^i \mathcal{C}(J i, a) \times F i
+++++
+
+이를 latexmath:[F]에 기반한 **자유 함자**라고 부릅니다.
+
+하스켈에서는 다음과 같이 작성합니다.
+
+[source,haskell]
+----
+data FreeF f a = forall i. FMap (i -> a) (f i)
+----
+
+실제로 임의의 타입 생성자 ``f``에 대해 ``FreeF f``는 함자입니다.
+
+[source,haskell]
+----
+instance Functor (FreeF f) where
+  fmap g (FMap h fi) = FMap (g . h) fi
+----
+
+보시다시피 자유 함자는 함수와 그 인자를 모두 기록해 두는 방식으로 함수의 리프팅(lifting)을 흉내 냅니다. 리프팅된 함수들을 그 합성으로 누적해 기록하기 때문에 함자 법칙이 자동으로 만족됩니다. 이 구성은 link:http://okmij.org/ftp/Haskell/extensible/more.pdf[Freer Monads, More Extensible Effects] 논문에서도 사용되었습니다.
+
+같은 목적을 위해 오른쪽 칸 확장을 사용할 수도 있습니다.
+
+[source,haskell]
+----
+newtype FreeF f a = FreeF (forall i. (a -> i) -> f i)
+----
+
+이 역시 함자임을 쉽게 확인할 수 있습니다.
+
+[source,haskell]
+----
+instance Functor (FreeF f) where
+  fmap g (FreeF r) = FreeF (\bi -> r (bi . g))
+----

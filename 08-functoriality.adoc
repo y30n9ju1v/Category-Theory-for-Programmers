@@ -1,0 +1,542 @@
+ifndef::imagesdir[:imagesdir: images]
+ifndef::stem[:stem: latexmath]
+ifndef::xrefstyle[:xrefstyle: short]
+
+[[ch-08-functoriality]]
+== 함자성
+
+이제 함자가 무엇인지 알게 되었고 몇 가지 예도 살펴보았으니, 작은 함자들을 조합해 더 큰 함자를 만드는 방법을 알아봅시다. 특히 어떤 타입 생성자(범주에서 대상 사이의 사상에 대응하는 것)를 함자(사상 사이의 매핑까지 포함하는 것)로 확장할 수 있는지 살펴보는 것은 매우 흥미로운 주제입니다.
+
+=== 쌍함자
+
+함자는 **Cat**(범주들의 범주)의 사상이므로, 사상—특히 함수—에 대해 우리가 지닌 직관 중 상당수가 함자에도 그대로 적용됩니다. 예를 들어 두 개의 인자를 받는 함수가 있듯이, 두 개의 인자를 받는 함자인 **쌍함자(bifunctor)**도 있습니다. 대상에 대해 쌍함자는 범주 latexmath:[C]의 대상 하나와 범주 latexmath:[D]의 대상 하나로 이루어진 모든 순서쌍을 범주 latexmath:[E]의 대상으로 사상합니다. 이는 결국 두 범주의 **데카르트 곱(cartesian product)** latexmath:[C \times D]에서 latexmath:[E]로 가는 사상이라는 뜻입니다.
+
+[[fig-ch08-bifunctor]]
+[caption="그림 8-1. "]
+.곱 범주 C × D에서 범주 E로 가는 쌍함자
+image::ch08-bifunctor.jpg[곱 범주 C × D에서 범주 E로 가는 쌍함자]
+
+여기까지는 아주 직관적입니다. 하지만 **함자성(functoriality)**이란 쌍함자가 사상 역시 사상해야 함을 뜻합니다. 이번에는 latexmath:[C]의 사상 하나와 latexmath:[D]의 사상 하나로 이루어진 사상의 쌍을 latexmath:[E]의 사상으로 사상해야 합니다.
+
+이 역시 사상의 쌍은 곱 범주 latexmath:[C \times D]의 단일 사상에 불과합니다. 범주의 데카르트 곱에서 사상은 한 대상 쌍에서 다른 대상 쌍으로 가는 사상의 쌍으로 정의합니다. 이러한 사상의 쌍은 당연한 방식으로 합성할 수 있습니다.
+
+[stem]
+++++
+(f, g) \circ (f', g') = (f \circ f',\, g \circ g')
+++++
+
+이 합성은 결합 법칙을 만족하며, 항등 사상 쌍 latexmath:[(\mathrm{id}, \mathrm{id})]라는 항등원도 갖습니다. 따라서 범주의 데카르트 곱 역시 엄연한 범주입니다.
+
+쌍함자를 더 쉽게 이해하는 방법은 각 인자에 대해 따로따로 함자라고 생각하는 것입니다. 그러면 함자 법칙(합성 보존과 항등 사상 보존)을 쌍함자용으로 다시 번역할 필요 없이, 각 인자에 대해 따로 확인하기만 하면 충분할 것처럼 보입니다. 하지만 일반적으로는 각 인자별 함자성만으로는 결합 함자성(joint functoriality)을 증명하기에 충분하지 않습니다. 결합 함자성이 깨지는 범주를 **전모노이드 범주(premonoidal category)**라고 부릅니다.
+
+이제 하스켈에서 쌍함자를 정의해 봅시다. 이 경우 세 범주는 모두 같은 범주, 즉 하스켈 타입의 범주입니다. 쌍함자는 두 개의 타입 인자를 받는 타입 생성자입니다. ``Control.Bifunctor`` 라이브러리에서 그대로 가져온 ``Bifunctor`` 타입클래스의 정의는 다음과 같습니다.
+
+[source,haskell]
+----
+class Bifunctor f where
+    bimap :: (a -> c) -> (b -> d) -> f a b -> f c d
+    bimap g h = first g . second h
+    first :: (a -> c) -> f a b -> f c b
+    first g = bimap g id
+    second :: (b -> d) -> f a b -> f a d
+    second = bimap id
+----
+
+타입 변수 ``f``가 쌍함자를 나타냅니다. 모든 타입 시그니처에서 ``f``가 항상 두 개의 타입 인자에 적용되는 것을 볼 수 있습니다. 첫 번째 타입 시그니처는 두 함수를 한꺼번에 매핑하는 ``bimap``을 정의합니다. 그 결과는 쌍함자의 타입 생성자가 만들어 낸 타입 위에서 동작하는 끌어올려진 함수 ``(f a b -> f c d)``입니다. ``bimap``에는 ``first``와 ``second``로 표현된 기본 구현이 주어져 있는데, 이는 각 인자별로 함자성이 있으면 쌍함자를 정의할 수 있음을 보여 줍니다(앞서 언급했듯이 두 매핑이 가환하지 않을 수도 있으므로, 즉 ``first g . second h``가 ``second h . first g``와 같지 않을 수도 있으므로 항상 통하는 것은 아닙니다).
+
+[[fig-ch08-bimap]]
+[caption="그림 8-2. "]
+.두 함수를 동시에 끌어올리는 bimap
+image::ch08-bimap.jpg[두 함수를 동시에 끌어올리는 bimap]
+
+나머지 두 타입 시그니처 ``first``와 ``second``는 각각 첫 번째 인자와 두 번째 인자에 대한 ``f``의 함자성을 증명하는 두 개의 ``fmap``입니다.
+
+[[fig-ch08-first]]
+[caption="그림 8-3. "]
+.첫 번째 인자에 작용하는 first
+image::ch08-first.jpg[첫 번째 인자에 작용하는 first]
+
+[[fig-ch08-second]]
+[caption="그림 8-4. "]
+.두 번째 인자에 작용하는 second
+image::ch08-second.jpg[두 번째 인자에 작용하는 second]
+
+타입클래스 정의에는 ``bimap``을 이용한 ``first``와 ``second``의 기본 구현도 모두 포함되어 있습니다.
+
+따라서 ``Bifunctor``의 인스턴스를 선언할 때는 ``bimap``만 구현하고 ``first``와 ``second``는 기본 구현을 따르거나, 반대로 ``first``와 ``second``를 모두 구현하고 ``bimap``의 기본 구현을 따르는 것 중 하나를 선택할 수 있습니다(물론 세 가지를 모두 직접 구현할 수도 있지만, 그럴 때는 세 함수가 위와 같은 관계를 만족하도록 직접 보장해야 합니다).
+
+=== 곱 쌍함자와 쌍대곱 쌍함자
+
+쌍함자의 중요한 예는 <<ch-05-products-and-coproducts, 5장(곱과 쌍대곱)>>에서 보편 구성으로 정의했던 범주론적 곱입니다. 임의의 대상 쌍에 대해 곱이 존재한다면, 그 대상들을 곱으로 사상하는 연산은 쌍함자적입니다. 이는 일반적으로도 참이며, 특히 하스켈에서도 성립합니다. 가장 단순한 곱 타입인 순서쌍 생성자의 ``Bifunctor`` 인스턴스는 다음과 같습니다.
+
+[source,haskell]
+----
+instance Bifunctor (,) where
+    bimap f g (x, y) = (f x, g y)
+----
+
+선택의 여지가 거의 없습니다. ``bimap``은 그저 첫 번째 함수를 순서쌍의 첫 번째 성분에, 두 번째 함수를 두 번째 성분에 적용할 뿐입니다. 타입만 주어지면 코드가 저절로 쓰이는 수준입니다.
+
+[source,haskell]
+----
+bimap :: (a -> c) -> (b -> d) -> (a, b) -> (c, d)
+----
+
+여기서 쌍함자의 대상 매핑은 타입의 순서쌍을 만드는 것입니다.
+
+[source,haskell]
+----
+(,) a b = (a, b)
+----
+
+쌍대성에 의해, 범주의 모든 대상 쌍에 대해 쌍대곱이 정의되어 있다면 쌍대곱 역시 쌍함자입니다. 하스켈에서는 ``Either`` 타입 생성자가 ``Bifunctor``의 인스턴스라는 사실이 이를 잘 보여 줍니다.
+
+[source,haskell]
+----
+instance Bifunctor Either where
+    bimap f _ (Left x)  = Left (f x)
+    bimap _ g (Right y) = Right (g y)
+----
+
+이 코드 역시 타입만 보면 저절로 쓰입니다.
+
+모노이드 범주에 대해 이야기했던 것을 기억하시나요? 모노이드 범주는 대상 위에 작용하는 이항 연산자와 항등 대상(unit object)을 정의합니다. 앞서 **Set**은 단원 집합을 항등원으로 하는 데카르트 곱에 대한 모노이드 범주이자, 공집합을 항등원으로 하는 서로소 합집합에 대한 모노이드 범주라고 언급했습니다. 그때 아직 말하지 않았던 점은, 모노이드 범주의 필수 조건 중 하나가 바로 그 이항 연산자가 **쌍함자**여야 한다는 것입니다. 모노이드 곱이 사상으로 정의되는 범주의 구조와 호환되어야 하므로 이는 매우 중요한 조건입니다. 이제 모노이드 범주의 완전한 정의에 한 걸음 더 다가섰습니다(완전한 정의에 도달하려면 아직 자연성(naturality)을 더 배워야 합니다).
+
+=== 함자적인 대수적 자료형
+
+지금까지 매개변수화된 여러 자료형이 함자가 된다는 것, 즉 그들에 대해 ``fmap``을 정의할 수 있다는 사실을 보았습니다. 복잡한 자료형은 더 단순한 자료형으로부터 만들어집니다. 특히 대수적 자료형(ADT)은 합과 곱을 사용해 만들어집니다. 방금 합과 곱이 모두 함자적이라는 사실을 확인했고, 함자는 합성할 수 있다는 것도 이미 알고 있습니다. 따라서 ADT의 기본 구성 요소들이 함자적임을 보이기만 하면, 매개변수화된 ADT 역시 함자적이라는 결론을 얻게 됩니다.
+
+그렇다면 매개변수화된 대수적 자료형의 기본 구성 요소는 무엇일까요? 첫째, ``Maybe``의 ``Nothing``이나 ``List``의 ``Nil``처럼 함자의 타입 매개변수에 전혀 의존하지 않는 항목들이 있습니다. 이들은 ``Const`` 함자와 동등합니다. ``Const`` 함자는 자신의 타입 매개변수(엄밀히는 첫 번째 매개변수는 상수로 고정되어 있고 우리가 관심을 두는 __두 번째__ 타입 매개변수)를 무시한다는 점을 기억하세요.
+
+둘째, ``Maybe``의 ``Just``처럼 타입 매개변수 자체를 그대로 감싸는 항목들이 있습니다. 이들은 **항등 함자(identity functor)**와 동등합니다. 앞서 **Cat**의 항등 사상으로 항등 함자를 언급했지만 하스켈 정의는 아직 보여 드리지 않았습니다. 정의는 다음과 같습니다.
+
+[source,haskell]
+----
+data Identity a = Identity a
+
+instance Functor Identity where
+    fmap f (Identity x) = Identity (f x)
+----
+
+``Identity``는 타입 ``a``의 (불변) 값 딱 하나를 항상 저장하는 가장 단순한 컨테이너로 생각할 수 있습니다.
+
+대수적 자료 구조의 나머지 모든 것은 이 두 기본 요소로부터 곱과 합을 이용해 만들어집니다.
+
+이 새로운 지식을 가지고 ``Maybe`` 타입 생성자를 다시 들여다봅시다.
+
+[source,haskell]
+----
+data Maybe a = Nothing | Just a
+----
+
+``Maybe``는 두 타입의 합이며, 이제 우리는 합이 함자적이라는 사실을 압니다. 첫 번째 부분인 ``Nothing``은 ``a``에 작용하는 ``Const ()``로 표현할 수 있습니다(``Const``의 첫 번째 타입 매개변수를 유닛으로 고정했습니다. 나중에 ``Const``의 훨씬 흥미로운 활용도 보게 될 것입니다). 두 번째 부분은 그저 항등 함자에 다른 이름을 붙인 것뿐입니다. 따라서 ``Maybe``는 동형 사상을 기준으로 다음과 같이 정의할 수도 있었습니다.
+
+[source,haskell]
+----
+type Maybe a = Either (Const () a) (Identity a)
+----
+
+즉, ``Maybe``는 쌍함자 ``Either``와 두 함자 ``Const ()`` 및 ``Identity``의 합성입니다(``Const``는 사실 쌍함자이지만 여기서는 항상 부분 적용해 사용합니다).
+
+함자의 합성이 함자라는 것은 이미 보았으므로, 쌍함자에 대해서도 같은 성질이 성립한다는 점을 쉽게 납득할 수 있습니다. 쌍함자 하나와 함자 두 개의 합성이 사상에 어떻게 작용하는지만 알아내면 됩니다. 두 사상이 주어졌을 때, 하나는 첫 번째 함자로, 다른 하나는 두 번째 함자로 각각 끌어올립니다. 그런 다음 그렇게 끌어올려진 사상의 쌍을 쌍함자로 다시 끌어올리면 됩니다.
+
+이 합성을 하스켈로 직접 표현해 봅시다. 쌍함자 ``bf``(두 타입을 인자로 받는 타입 생성자인 타입 변수), 두 함자 ``fu``와 ``gu``(각각 하나의 타입 변수를 받는 타입 생성자), 그리고 일반 타입 ``a``와 ``b``로 매개변수화된 자료형을 정의합니다. ``fu``를 ``a``에 적용하고 ``gu``를 ``b``에 적용한 뒤, 그 결과로 나온 두 타입에 ``bf``를 적용합니다.
+
+[source,haskell]
+----
+newtype BiComp bf fu gu a b = BiComp (bf (fu a) (gu b))
+----
+
+이것이 대상, 즉 타입에 대한 합성입니다. 하스켈에서는 함수를 인자에 적용할 때와 똑같은 문법으로 타입 생성자를 타입에 적용한다는 점에 주목하세요.
+
+조금 헷갈린다면 ``BiComp``에 ``Either``, ``Const ()``, ``Identity``, ``a``, ``b``를 이 순서대로 적용해 보세요. 앞서 만든 뼈대 버전의 ``Maybe b``가 그대로 복원됩니다(``a``는 무시됩니다).
+
+새 자료형 ``BiComp``는 ``a``와 ``b``에 대한 쌍함자이지만, 그러려면 ``bf`` 자체가 ``Bifunctor``이고 ``fu``와 ``gu``가 ``Functor``여야 합니다. 컴파일러는 ``bf``에 대한 ``bimap`` 정의와 ``fu``, ``gu``에 대한 ``fmap`` 정의가 존재한다는 사실을 알아야 합니다. 하스켈에서는 이를 인스턴스 선언의 전제 조건, 즉 이중 화살표 ``=>`` 앞에 클래스 제약(class constraint) 묶음을 두는 방식으로 표현합니다.
+
+[source,haskell]
+----
+instance (Bifunctor bf, Functor fu, Functor gu) =>
+  Bifunctor (BiComp bf fu gu) where
+    bimap f1 f2 (BiComp x) = BiComp ((bimap (fmap f1) (fmap f2)) x)
+----
+
+``BiComp``의 ``bimap`` 구현은 ``bf``의 ``bimap``과 ``fu``, ``gu``의 두 ``fmap``으로 표현됩니다. ``BiComp``가 쓰일 때마다 컴파일러가 모든 타입을 자동으로 추론하고 알맞은 오버로딩 함수를 골라 줍니다.
+
+``bimap`` 정의 속의 ``x``는 다음과 같은 타입을 가집니다.
+
+[source,haskell]
+----
+bf (fu a) (gu b)
+----
+
+꽤 길고 복잡해 보입니다. 바깥쪽 ``bimap``이 바깥 껍질인 ``bf``를 뚫고 들어가고, 두 ``fmap``이 각각 ``fu``와 ``gu`` 안쪽으로 파고듭니다. ``f1``과 ``f2``의 타입이 각각
+
+[source,haskell]
+----
+f1 :: a -> a'
+f2 :: b -> b'
+----
+
+라면, 최종 결과의 타입은 ``bf (fu a') (gu b')``가 됩니다.
+
+[stem]
+++++
+\mathrm{bimap}_{bf} :: (fu\; a \to fu\; a') \to (gu\; b \to gu\; b') \to bf\; (fu\; a)\; (gu\; b) \to bf\; (fu\; a')\; (gu\; b')
+++++
+
+직소 퍼즐을 좋아한다면 이런 타입 조작만으로도 몇 시간은 거뜬히 즐겁게 보낼 수 있을 것입니다.
+
+결국 우리는 ``Maybe``가 함자라는 사실을 애써 증명할 필요조차 없었습니다. 두 함자적 기본 요소의 합으로 구성되었다는 사실 자체에서 함자성이 저절로 따라 나오기 때문입니다.
+
+눈썰미가 좋은 독자라면 이런 의문이 들 것입니다. 대수적 자료형의 ``Functor`` 인스턴스를 도출하는 과정이 이토록 기계적이라면, 컴파일러가 이를 자동으로 수행할 수 있지 않을까요? 실제로 가능하며, 이미 구현되어 있습니다. 소스 파일 맨 위에 다음 한 줄을 넣어 해당 하스켈 확장을 활성화하고,
+
+[source,haskell]
+----
+{-# LANGUAGE DeriveFunctor #-}
+----
+
+자료 구조 정의에 ``deriving Functor``를 덧붙이기만 하면 됩니다.
+
+[source,haskell]
+----
+data Maybe a = Nothing | Just a
+  deriving Functor
+----
+
+그러면 그에 맞는 ``fmap``이 자동으로 구현됩니다.
+
+대수적 자료 구조의 규칙성 덕분에 ``Functor``뿐만 아니라 앞서 언급한 ``Eq`` 등 여러 타입클래스의 인스턴스도 자동으로 유도할 수 있습니다. 심지어 컴파일러에게 직접 만든 타입클래스의 인스턴스를 유도하는 법을 가르치는 고급 기능도 있습니다. 핵심 아이디어는 똑같습니다. 기본 구성 요소와 합, 곱에 대한 동작만 정의해 두면 나머지는 컴파일러가 알아서 해결합니다.
+
+=== {cpp}에서의 함자
+
+{cpp} 프로그래머라면 함자를 구현하는 일은 당연히 직접 도맡아야 합니다. 하지만 {cpp} 코드에서도 대수적 자료 구조의 형태를 알아볼 수 있어야 합니다. 그런 자료 구조가 제네릭 템플릿으로 작성되어 있다면, 그에 대한 ``fmap``을 금방 구현할 수 있을 것입니다.
+
+하스켈에서는 재귀적 합 타입으로 정의하는 트리 자료 구조를 살펴봅시다.
+
+[source,haskell]
+----
+data Tree a = Leaf a | Node (Tree a) (Tree a)
+    deriving Functor
+----
+
+앞서 언급했듯이 {cpp}에서 합 타입을 구현하는 한 가지 방법은 클래스 계층 구조를 사용하는 것입니다. 객체지향 언어에서는 기반 클래스 ``Functor``에 ``fmap``을 가상 함수로 두고 모든 하위 클래스에서 이를 재정의(override)하는 방식이 자연스러워 보입니다. 안타깝게도 이는 불가능합니다. ``fmap``은 자신이 작용하는 객체(``this`` 포인터)의 타입뿐만 아니라 적용되는 함수의 반환 타입으로도 매개변수화된 템플릿이기 때문입니다. {cpp}에서는 가상 함수를 템플릿으로 만들 수 없습니다. 따라서 ``fmap``을 제네릭 자유 함수로 구현하고, 패턴 매칭 대신 ``dynamic_cast``를 사용하겠습니다.
+
+동적 캐스팅을 지원하려면 기반 클래스에 가상 함수가 최소한 하나는 있어야 하므로 소멸자를 가상 함수로 만듭니다(어차피 좋은 습관이기도 합니다).
+
+[source,cpp]
+----
+template<class T>
+struct Tree {
+    virtual ~Tree() {};
+};
+----
+
+``Leaf``는 그저 모습을 바꾼 ``Identity`` 함자일 뿐입니다.
+
+[source,cpp]
+----
+template<class T>
+struct Leaf : public Tree<T> {
+    T _label;
+    Leaf(T l) : _label(l) {}
+};
+----
+
+``Node``는 곱 타입입니다.
+
+[source,cpp]
+----
+template<class T>
+struct Node : public Tree<T> {
+    Tree<T> * _left;
+    Tree<T> * _right;
+    Node(Tree<T> * l, Tree<T> * r) : _left(l), _right(r) {}
+};
+----
+
+``fmap``을 구현할 때는 ``Tree``의 실제 타입에 따른 동적 디스패치를 활용합니다. ``Leaf``인 경우에는 ``Identity`` 버전의 ``fmap``을 적용하고, ``Node``인 경우에는 쌍함자에 ``Tree`` 함자 두 개를 합성한 것처럼 다룹니다. {cpp} 프로그래머에게는 코드를 이런 관점으로 분석하는 일이 생소하겠지만, 범주론적 사고를 훈련하기에 아주 좋은 연습입니다.
+
+[source,cpp]
+----
+template<class A, class B>
+Tree<B> * fmap(std::function<B(A)> f, Tree<A> * t)
+{
+    Leaf<A> * pl = dynamic_cast<Leaf<A>*>(t);
+    if (pl)
+        return new Leaf<B>(f(pl->_label));
+    Node<A> * pn = dynamic_cast<Node<A>*>(t);
+    if (pn)
+        return new Node<B>( fmap<A>(f, pn->_left)
+                          , fmap<A>(f, pn->_right));
+    return nullptr;
+}
+----
+
+단순함을 위해 메모리와 자원 관리 문제는 생략했지만, 실무 코드에서는 정책에 따라 스마트 포인터(``unique_ptr``이나 ``shared_ptr``)를 쓰게 될 것입니다.
+
+이를 하스켈의 ``fmap`` 구현과 비교해 보세요.
+
+[source,haskell]
+----
+instance Functor Tree where
+    fmap f (Leaf a) = Leaf (f a)
+    fmap f (Node t t') = Node (fmap f t) (fmap f t')
+----
+
+물론 이 구현 역시 컴파일러가 자동으로 유도해 줄 수 있습니다.
+
+=== 라이터 함자
+
+앞서 <<ch-04-kleisli-categories, 4장(클라이슬리 범주)>>에서 설명했던 클라이슬리 범주로 다시 돌아오겠다고 약속했습니다. 그 범주의 사상은 ``Writer`` 자료 구조를 반환하는 "치장된(embellished)" 함수로 표현되었습니다.
+
+[source,haskell]
+----
+type Writer a = (a, String)
+----
+
+그때 이러한 치장이 자기 함자와 어떤 연관이 있다고 말씀드렸습니다. 실제로 ``Writer`` 타입 생성자는 ``a``에 대해 함자적입니다. 단순한 곱 타입이므로 ``fmap``을 따로 구현할 필요조차 없습니다.
+
+그렇다면 일반적으로 클라이슬리 범주와 함자 사이에는 어떤 관계가 있을까요? 클라이슬리 범주 역시 범주이므로 합성과 항등 사상을 정의합니다. 합성은 물고기 연산자(``>=>``)로 주어지고,
+
+[source,haskell]
+----
+(>=>) :: (a -> Writer b) -> (b -> Writer c) -> (a -> Writer c)
+m1 >=> m2 = \x ->
+    let (y, s1) = m1 x
+        (z, s2) = m2 y
+    in (z, s1 ++ s2)
+----
+
+항등 사상은 ``return``이라는 함수로 주어졌던 것을 떠올려 봅시다.
+
+[source,haskell]
+----
+return :: a -> Writer a
+return x = (x, "")
+----
+
+알고 보면 이 두 함수의 타입을 충분히 오래(정말 __아주__ 오래) 들여다보면, 둘을 조합해 ``fmap`` 역할을 할 수 있는 정확한 타입 시그니처의 함수를 만들어 낼 수 있습니다. 바로 이렇게 말입니다.
+
+[source,haskell]
+----
+fmap f = id >=> (\x -> return (f x))
+----
+
+여기서 물고기 연산자는 두 함수를 합성합니다. 하나는 익숙한 ``id``이고, 다른 하나는 람다 인자에 ``f``를 적용한 결과에 ``return``을 적용하는 람다 함수입니다. 머릿속으로 이해하기 가장 까다로운 부분은 아마 ``id``의 쓰임새일 것입니다. 물고기 연산자의 인자는 "일반" 타입을 받아 치장된 타입을 반환하는 함수여야 하지 않을까요? 꼭 그렇지는 않습니다. ``a -> Writer b``에서 ``a``가 반드시 "일반" 타입이어야 한다고 말한 사람은 아무도 없습니다. ``a``는 타입 변수이므로 무엇이든 될 수 있고, 특히 ``Writer b`` 같은 치장된 타입이 될 수도 있습니다.
+
+따라서 ``id``는 ``Writer a``를 받아 ``Writer a``를 그대로 내놓습니다. 그러면 물고기 연산자가 그 안에서 ``a`` 값을 낚아 올려 람다의 ``x``로 넘겨줍니다. 람다 안에서는 ``f``가 이를 ``b``로 바꾸고 ``return``이 치장하여 ``Writer b``를 만듭니다. 전체를 합치면 ``Writer a``를 받아 ``Writer b``를 반환하는 함수가 완성되며, 이는 정확히 ``fmap``이 만들어 내야 하는 함수입니다.
+
+이 논증은 매우 일반적이라는 점에 주목하세요. ``Writer`` 자리에 어떤 타입 생성자를 넣어도 마찬가지입니다. 물고기 연산자와 ``return``을 지원하는 한 언제나 ``fmap``을 정의할 수 있습니다. 즉, 클라이슬리 범주의 치장은 항상 함자입니다(물론 모든 함자가 클라이슬리 범주를 만들어 내는 것은 아닙니다).
+
+방금 정의한 ``fmap``이 컴파일러가 ``deriving Functor``로 유도해 주는 ``fmap``과 같은 함수인지 궁금할 수도 있습니다. 흥미롭게도 정확히 같습니다. 이는 하스켈이 다형 함수를 구현하는 방식 덕분입니다. 이를 **매개변수 다형성(parametric polymorphism)**이라 하며, 여기에서 이른바 **공짜 정리(theorems for free)**가 쏟아져 나옵니다. 그 정리 중 하나에 따르면, 어떤 타입 생성자에 대해 항등 사상을 보존하는 ``fmap`` 구현이 존재한다면 그것은 반드시 유일합니다.
+
+=== 공변 함자와 반변 함자
+
+라이터 함자를 살펴보았으니 이제 리더 함자로 돌아가 봅시다. 리더 함자는 부분 적용된 함수 화살표 타입 생성자
+
+[source,haskell]
+----
+(->) r
+----
+
+에 기반을 두었습니다. 이를 타입 동의어로 다시 쓰면 다음과 같고,
+
+[source,haskell]
+----
+type Reader r a = r -> a
+----
+
+앞서 보았듯이 ``Functor`` 인스턴스는 다음과 같습니다.
+
+[source,haskell]
+----
+instance Functor (Reader r) where
+    fmap f g = f . g
+----
+
+그런데 순서쌍 타입 생성자나 ``Either`` 타입 생성자와 마찬가지로 함수 타입 생성자 역시 두 개의 타입 인자를 받습니다. 순서쌍과 ``Either``는 두 인자 모두에 대해 함자적이어서 쌍함자가 되었습니다. 그렇다면 함수 타입 생성자도 쌍함자일까요?
+
+첫 번째 인자에 대해 함자적으로 만들어 봅시다. ``Reader``에서 인자 순서만 뒤집은 타입 동의어로 시작해 보겠습니다.
+
+[source,haskell]
+----
+type Op r a = a -> r
+----
+
+이번에는 반환 타입 ``r``을 고정하고 인자 타입 ``a``를 변화시킵니다. 타입을 잘 맞추어 ``fmap``을 구현할 수 있는지 살펴봅시다. ``fmap``의 타입 시그니처는 다음과 같아야 합니다.
+
+[source,haskell]
+----
+fmap :: (a -> b) -> (a -> r) -> (b -> r)
+----
+
+``a``를 받아 각각 ``b``와 ``r``을 반환하는 두 함수만 가지고는, ``b``를 받아 ``r``을 반환하는 함수를 만들 방법이 도무지 없습니다! 첫 번째 함수를 어떻게든 뒤집어 ``b``를 받아 ``a``를 반환하게 만들 수 있다면 이야기가 달라질 텐데 말입니다. 임의의 함수의 역함수를 구할 수는 없지만, **반대 범주(opposite category)**로 건너갈 수는 있습니다.
+
+잠시 복습해 봅시다. 모든 범주 latexmath:[C]에는 쌍대 범주 latexmath:[C^{op}]가 존재합니다. latexmath:[C]와 대상은 같지만 모든 화살표의 방향이 뒤집힌 범주입니다.
+
+이제 latexmath:[C^{op}]에서 다른 범주 latexmath:[D]로 가는 함자를 생각해 봅시다.
+
+[stem]
+++++
+F :: C^{op} \to D
+++++
+
+이런 함자는 latexmath:[C^{op}]의 사상 latexmath:[f^{op} \colon a \to b]를 latexmath:[D]의 사상 latexmath:[F\, f^{op} \colon F\, a \to F\, b]로 사상합니다. 그런데 사상 latexmath:[f^{op}]는 사실 원래 범주 latexmath:[C]의 어떤 사상 latexmath:[f \colon b \to a]에 은밀히 대응합니다. 방향이 뒤집혔다는 점에 주목하세요.
+
+여기서 latexmath:[F] 자체는 평범한 함자이지만, latexmath:[F]를 바탕으로 함자가 아닌 또 다른 사상 latexmath:[G]를 정의할 수 있습니다. latexmath:[G]는 latexmath:[C]에서 latexmath:[D]로 가는 매핑입니다. 대상은 latexmath:[F]와 똑같이 사상하지만, 사상을 매핑할 때는 방향을 뒤집습니다. 즉, latexmath:[C]의 사상 latexmath:[f \colon b \to a]를 받아 먼저 반대 사상 latexmath:[f^{op} \colon a \to b]로 바꾼 뒤, 여기에 함자 latexmath:[F]를 적용해 latexmath:[F\, f^{op} \colon F\, a \to F\, b]를 얻습니다.
+
+[[fig-ch08-contravariant]]
+[caption="그림 8-5. "]
+.사상의 방향을 뒤집는 반변 함자
+image::ch08-contravariant.jpg[사상의 방향을 뒤집는 반변 함자]
+
+latexmath:[F\, a]가 latexmath:[G\, a]와 같고 latexmath:[F\, b]가 latexmath:[G\, b]와 같다는 점을 고려하면, 전체 여정은 다음과 같이 요약할 수 있습니다.
+
+[stem]
+++++
+G\, f :: (b \to a) \to (G\, a \to G\, b)
+++++
+
+일종의 "뒤틀린 함자"인 셈입니다. 이처럼 사상의 방향을 반대로 뒤집는 범주 사이의 매핑을 **반변 함자(contravariant functor)**라고 부릅니다. 반변 함자란 결국 반대 범주에서 출발하는 평범한 함자일 뿐이라는 점에 주목하세요. 참고로 지금까지 공부해 온 평범한 함자는 **공변 함자(covariant functor)**라고 부릅니다.
+
+하스켈에서 반변 함자(정확히는 반변 __자기__ 함자)를 정의하는 타입클래스는 다음과 같습니다.
+
+[source,haskell]
+----
+class Contravariant f where
+    contramap :: (b -> a) -> (f a -> f b)
+----
+
+앞서 만든 타입 생성자 ``Op``는 이 클래스의 인스턴스입니다.
+
+[source,haskell]
+----
+instance Contravariant (Op r) where
+    -- (b -> a) -> Op r a -> Op r b
+    contramap f g = g . f
+----
+
+함수 ``f``가 ``Op``의 내용물인 함수 ``g``의 __앞__(즉, 오른쪽)에 끼어든다는 점에 주목하세요.
+
+``Op``에 대한 ``contramap`` 정의는 함수 합성 연산자의 인자 순서를 뒤집은 것에 불과하다는 사실을 눈치채면 훨씬 더 간결하게 쓸 수 있습니다. 하스켈에는 인자 순서를 뒤집어 주는 전용 함수 ``flip``이 있습니다.
+
+[source,haskell]
+----
+flip :: (a -> b -> c) -> (b -> a -> c)
+flip f y x = f x y
+----
+
+이를 이용하면 다음을 얻습니다.
+
+[source,haskell]
+----
+contramap = flip (.)
+----
+
+=== 프로함자
+
+함수 화살표 연산자는 첫 번째 인자에서는 반변이고 두 번째 인자에서는 공변임을 확인했습니다. 이런 기묘한 존재를 부르는 이름이 따로 있을까요? 도착 범주가 **Set**인 경우, 이런 함자를 **프로함자(profunctor)**라고 부릅니다. 반변 함자는 반대 범주에서 출발하는 공변 함자와 동등하므로, 프로함자는 다음과 같이 정의합니다.
+
+[stem]
+++++
+C^{op} \times D \to \mathbf{Set}
+++++
+
+1차 근사로 하스켈 타입은 집합이므로, 첫 번째 인자에서는 반변 함자적이고 두 번째 인자에서는 공변 함자적인 두 인자 타입 생성자 ``p``에 ``Profunctor``라는 이름을 붙입니다. ``Data.Profunctor`` 라이브러리에서 가져온 타입클래스 정의는 다음과 같습니다.
+
+[source,haskell]
+----
+class Profunctor p where
+  dimap :: (a -> b) -> (c -> d) -> p b c -> p a d
+  dimap f g = lmap f . rmap g
+  lmap :: (a -> b) -> p b c -> p a c
+  lmap f = dimap f id
+  rmap :: (b -> c) -> p a b -> p a c
+  rmap = dimap id
+----
+
+세 함수 모두 기본 구현을 제공합니다. ``Bifunctor``와 마찬가지로 ``Profunctor``의 인스턴스를 선언할 때도 ``dimap``만 구현하고 ``lmap``과 ``rmap``은 기본 구현을 쓰거나, ``lmap``과 ``rmap``을 모두 구현하고 ``dimap``의 기본 구현을 쓰는 것 중 하나를 선택할 수 있습니다.
+
+[[fig-ch08-dimap]]
+[caption="그림 8-6. "]
+.첫 번째 인자에는 반변으로, 두 번째 인자에는 공변으로 작용하는 dimap
+image::ch08-dimap.jpg[첫 번째 인자에는 반변으로, 두 번째 인자에는 공변으로 작용하는 dimap]
+
+이제 함수 화살표 연산자가 ``Profunctor``의 인스턴스임을 선언할 수 있습니다.
+
+[source,haskell]
+----
+instance Profunctor (->) where
+  dimap ab cd bc = cd . bc . ab
+  lmap = flip (.)
+  rmap = (.)
+----
+
+프로함자는 하스켈의 렌즈(lens) 라이브러리에서 널리 활용됩니다. 나중에 끝과 쌍대끝을 다룰 때 프로함자를 다시 만나게 될 것입니다.
+
+=== 홈 함자
+
+지금까지의 예들은 더 일반적인 명제의 반영입니다. 즉, 대상 쌍 ``a``와 ``b``를 받아 그 둘 사이의 사상들의 집합인 홈 집합(hom-set) latexmath:[C(a, b)]를 대응시키는 매핑 자체가 함자라는 사실입니다. 이 함자는 곱 범주 latexmath:[C^{op} \times C]에서 집합의 범주 **Set**으로 가는 함자입니다.
+
+이 함자가 사상에 어떻게 작용하는지 정의해 봅시다. latexmath:[C^{op} \times C]의 사상은 latexmath:[C]의 사상 두 개로 이루어진 쌍입니다.
+
+[stem]
+++++
+f :: a' \to a, \qquad g :: b \to b'
+++++
+
+이 쌍을 끌어올린 결과는 집합 latexmath:[C(a, b)]에서 집합 latexmath:[C(a', b')]로 가는 사상(즉, 함수)이어야 합니다. latexmath:[C(a, b)]의 임의의 원소 latexmath:[h](즉, latexmath:[a]에서 latexmath:[b]로 가는 사상)를 골라 다음 사상을 대응시키기만 하면 됩니다.
+
+[stem]
+++++
+g \circ h \circ f
+++++
+
+이 결과는 정확히 latexmath:[C(a', b')]의 원소입니다.
+
+보시다시피 **홈 함자(hom-functor)**는 프로함자의 특수한 경우입니다.
+
+=== 도전 과제
+
+. 다음 자료형이 쌍함자임을 보이세요.
++
+[source,haskell]
+----
+data Pair a b = Pair a b
+----
++
+추가 과제로, ``Bifunctor``의 세 메서드를 모두 구현하고, 기본 구현을 적용할 수 있는 모든 경우에 대해 이 정의들이 기본 구현과 호환됨을 등식 추론으로 보이세요.
+. ``Maybe``의 표준 정의와 다음과 같이 풀어쓴(desugaring) 정의 사이의 동형 사상을 보이세요.
++
+[source,haskell]
+----
+type Maybe' a = Either (Const () a) (Identity a)
+----
++
+힌트: 두 구현 사이의 사상을 두 개 정의하세요. 추가 과제로, 두 사상이 서로의 역함수임을 등식 추론으로 보이세요.
+. 다른 자료 구조를 하나 더 시도해 봅시다. ``List``의 전신(precursor)이라는 뜻으로 ``PreList``라고 이름 붙이겠습니다. 재귀 부분을 타입 매개변수 ``b``로 대체한 것입니다.
++
+[source,haskell]
+----
+data PreList a b = Nil | Cons a b
+----
++
+``PreList``를 자기 자신에 재귀적으로 적용하면 앞서 보았던 ``List`` 정의를 복원할 수 있습니다(구체적인 방법은 고정점을 다룰 때 살펴보겠습니다).
++
+``PreList``가 ``Bifunctor``의 인스턴스임을 보이세요.
+. 다음 자료형들이 ``a``와 ``b``에 대한 쌍함자를 정의함을 보이세요.
++
+[source,haskell]
+----
+data K2 c a b = K2 c
+data Fst a b = Fst a
+data Snd a b = Snd b
+----
++
+추가 과제로, 여러분의 풀이를 코너 맥브라이드(Conor McBride)의 논문 http://strictlypositive.org/CJ.pdf[Clowns to the Left of me, Jokers to the Right]과 비교해 보세요.
+. 하스켈 이외의 언어에서 쌍함자를 정의하고, 그 언어의 제네릭 순서쌍에 대해 ``bimap``을 구현해 보세요.
+. {cpp}의 ``std::map``은 두 템플릿 인자 ``Key``와 ``T``에 대해 쌍함자로 보아야 할까요, 아니면 프로함자로 보아야 할까요? 그렇게 되도록 이 자료형을 어떻게 재설계하겠습니까?
+
+=== 감사의 글
+
+언제나처럼 이 글을 검토해 주신 거숌 베이저먼(Gershom Bazerman)께 큰 감사를 드립니다.

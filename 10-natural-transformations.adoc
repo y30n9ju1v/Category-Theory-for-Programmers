@@ -1,0 +1,632 @@
+ifndef::imagesdir[:imagesdir: images]
+ifndef::stem[:stem: latexmath]
+ifndef::xrefstyle[:xrefstyle: short]
+
+[[ch-10-natural-transformations]]
+== 자연 변환
+
+앞서 함자를 범주의 구조를 보존하는 범주 사이의 사상으로 설명했습니다. 함자는 한 범주를 다른 범주 안에 "매장(embed)"합니다. 여러 대상을 하나로 뭉갤 수는 있어도 연결을 끊지는 않습니다. 이를 다르게 생각해 보면, 함자를 통해 한 범주를 다른 범주 안에서 모델링하는 셈입니다. 출발 범주는 도착 범주의 일부 구조를 나타내는 모델이자 청사진 역할을 합니다.
+
+[[fig-ch10-functors]]
+[caption="그림 10-1. "]
+.출발 범주를 도착 범주 안에 서로 다른 방식으로 매장하는 두 함자
+image::ch10-1_functors.jpg[출발 범주를 도착 범주 안에 서로 다른 방식으로 매장하는 두 함자]
+
+한 범주를 다른 범주에 매장하는 방법은 여러 가지일 수 있습니다. 어떤 때는 서로 동등하고, 어떤 때는 완전히 다릅니다. 한 함자는 출발 범주 전체를 단 하나의 대상으로 뭉개 버릴 수도 있고, 다른 함자는 모든 대상을 서로 다른 대상으로, 모든 사상을 서로 다른 사상으로 사상할 수도 있습니다. 똑같은 청사진이라도 다양한 방식으로 실현될 수 있는 것입니다. **자연 변환(natural transformation)**은 이러한 실현 방식들을 서로 비교할 수 있게 해 줍니다. 자연 변환은 함자들 사이의 사상, 그중에서도 함자의 본성(함자성)을 보존하는 특별한 사상입니다.
+
+두 범주 latexmath:[C]와 latexmath:[D] 사이의 두 함자 latexmath:[F]와 latexmath:[G]를 생각해 봅시다. latexmath:[C]의 대상 latexmath:[a] 하나에 초점을 맞추면, 이 대상은 latexmath:[F\, a]와 latexmath:[G\, a]라는 두 대상으로 사상됩니다. 따라서 함자들 사이의 매핑이라면 latexmath:[F\, a]를 latexmath:[G\, a]로 사상해야 합니다.
+
+[[fig-ch10-natcomp]]
+[caption="그림 10-2. "]
+.대상 a에서의 자연 변환 성분 α_a
+image::ch10-2_natcomp.jpg[대상 a에서의 자연 변환 성분]
+
+latexmath:[F\, a]와 latexmath:[G\, a]가 같은 범주 latexmath:[D]의 대상이라는 점에 주목하세요. 같은 범주 안의 대상들을 연결할 때는 범주의 결을 거스르지 말아야 합니다. 대상 사이에 인위적인 연결을 새로 만들어 내고 싶지 않기 때문입니다. 따라서 이미 존재하는 연결, 즉 **사상**을 쓰는 것이 **자연스럽습니다**. 자연 변환은 사상들의 선택입니다. 모든 대상 latexmath:[a]에 대해 latexmath:[F\, a]에서 latexmath:[G\, a]로 가는 사상을 하나씩 고르는 것입니다. 이 자연 변환을 latexmath:[\alpha]라고 부를 때, 이 사상을 latexmath:[a]에서의 latexmath:[\alpha]의 **성분(component)**이라 하며 latexmath:[\alpha_a]로 표기합니다.
+
+[stem]
+++++
+\alpha_a :: F\, a \to G\, a
+++++
+
+latexmath:[a]는 범주 latexmath:[C]의 대상인 반면, latexmath:[\alpha_a]는 범주 latexmath:[D]의 사상이라는 점을 명심하세요.
+
+만약 어떤 대상 latexmath:[a]에 대해 latexmath:[D] 안에 latexmath:[F\, a]에서 latexmath:[G\, a]로 가는 사상이 하나도 없다면, latexmath:[F]와 latexmath:[G] 사이에는 자연 변환이 존재할 수 없습니다.
+
+물론 이는 이야기의 절반에 불과합니다. 함자는 대상뿐만 아니라 사상도 매핑하기 때문입니다. 그렇다면 자연 변환은 사상의 매핑을 어떻게 다룰까요? 사실 사상의 매핑은 이미 고정되어 있습니다. latexmath:[F]와 latexmath:[G] 사이의 어떤 자연 변환 아래에서도 latexmath:[F\, f]는 반드시 latexmath:[G\, f]로 변환되어야 합니다. 게다가 두 함자가 사상을 매핑하는 방식은 이와 호환되는 자연 변환을 정의할 때 우리의 선택지를 크게 제약합니다. latexmath:[C]의 두 대상 latexmath:[a]와 latexmath:[b] 사이의 사상 latexmath:[f]를 생각해 봅시다. 이 사상은 latexmath:[D]의 두 사상 latexmath:[F\, f]와 latexmath:[G\, f]로 사상됩니다.
+
+[stem]
+++++
+\begin{aligned}
+F\, f &:: F\, a \to F\, b \\
+G\, f &:: G\, a \to G\, b
+\end{aligned}
+++++
+
+자연 변환 latexmath:[\alpha]는 latexmath:[D]에서 도식을 완성하는 두 사상을 추가로 제공합니다.
+
+[stem]
+++++
+\begin{aligned}
+\alpha_a &:: F\, a \to G\, a \\
+\alpha_b &:: F\, b \to G\, b
+\end{aligned}
+++++
+
+[[fig-ch10-naturality-square]]
+[caption="그림 10-3. "]
+.자연성 조건을 나타내는 가환 도식
+image::ch10-3_naturality.jpg[자연성 조건을 나타내는 가환 도식]
+
+이제 latexmath:[F\, a]에서 latexmath:[G\, b]로 가는 경로가 두 가지 생겼습니다. 이 두 경로가 같아지도록 하려면, 임의의 사상 latexmath:[f]에 대해 다음 **자연성 조건(naturality condition)**이 성립하도록 요구해야 합니다.
+
+[stem]
+++++
+G\, f \circ \alpha_a = \alpha_b \circ F\, f
+++++
+
+자연성 조건은 꽤 까다로운 제약입니다. 예를 들어 사상 latexmath:[F\, f]가 역함수를 가진다면, 자연성 조건에 의해 latexmath:[\alpha_b]가 latexmath:[\alpha_a]로부터 완전히 결정됩니다. 즉, latexmath:[f]를 따라 latexmath:[\alpha_a]를 **운반(transport)**하는 셈입니다.
+
+[stem]
+++++
+\alpha_b = (G\, f) \circ \alpha_a \circ (F\, f)^{-1}
+++++
+
+[[fig-ch10-transport]]
+[caption="그림 10-4. "]
+.가역 사상 F f를 따라 성분 α_a를 α_b로 운반하는 모습
+image::ch10-4_transport.jpg[가역 사상을 따라 성분을 운반하는 모습]
+
+두 대상 사이에 가역 사상이 둘 이상 존재한다면, 이 모든 운반 결과가 서로 일치해야 합니다. 일반적으로 사상이 항상 가역인 것은 아니지만, 두 함자 사이에 자연 변환이 존재한다는 보장이 결코 쉽게 주어지지 않는다는 사실은 짐작할 수 있습니다. 따라서 자연 변환으로 연결되는 함자들이 얼마나 드물거나 풍부한지를 살펴보면, 그 함자들이 작용하는 범주들의 구조에 대해 많은 것을 알 수 있습니다. 이에 대한 예는 나중에 극한과 요네다 보조정리를 다룰 때 만나게 됩니다.
+
+자연 변환을 성분별로 바라보면 대상을 사상으로 사상하는 것이라고 말할 수 있습니다. 또한 자연성 조건 덕분에 사상을 가환 사각형으로 사상하는 것이라고도 말할 수 있습니다. latexmath:[C]의 모든 사상마다 latexmath:[D] 안에 하나의 가환 **자연성 사각형(naturality square)**이 대응하기 때문입니다.
+
+[[fig-ch10-naturality]]
+[caption="그림 10-5. "]
+.범주 C의 사상 f를 범주 D의 가환 자연성 사각형으로 사상하는 자연 변환
+image::ch10-naturality.jpg[사상 f를 가환 자연성 사각형으로 사상하는 자연 변환]
+
+자연 변환의 이 성질은 가환 도식이 자주 등장하는 수많은 범주론적 구성에서 대단히 유용합니다. 함자를 영리하게 선택하면 많은 가환 조건을 자연성 조건으로 탈바꿈시킬 수 있기 때문입니다. 극한, 쌍대극한, 수반을 다룰 때 그 예를 직접 보게 될 것입니다.
+
+마지막으로 자연 변환을 이용하면 함자 사이의 동형 사상을 정의할 수 있습니다. 두 함자가 자연 동형(naturally isomorphic)이라고 말하는 것은 둘이 사실상 같다고 말하는 것과 다름없습니다. **자연 동형 사상(natural isomorphism)**은 모든 성분이 동형 사상(가역 사상)인 자연 변환으로 정의합니다.
+
+=== 다형 함수
+
+앞서 프로그래밍에서 함자(더 구체적으로는 자기 함자)가 맡는 역할을 살펴보았습니다. 함자는 타입을 타입으로 사상하는 타입 생성자에 대응하며, 함수를 함수로 사상하는 부분은 고차 함수 ``fmap``(또는 {cpp}의 ``transform``, ``then`` 등)으로 구현됩니다.
+
+자연 변환을 구성하려면 먼저 대상, 여기서는 타입 ``a``에서 출발합니다. 한 함자 ``F``는 이를 타입 ``F a``로 사상하고, 다른 함자 ``G``는 이를 ``G a``로 사상합니다. ``a``에서의 자연 변환 ``alpha``의 성분은 ``F a``에서 ``G a``로 가는 함수입니다. 의사 하스켈로 쓰면 다음과 같습니다.
+
+[stem]
+++++
+\mathrm{alpha}_a :: F\, a \to G\, a
+++++
+
+자연 변환은 모든 타입 ``a``에 대해 정의된 다형 함수(polymorphic function)입니다.
+
+[source,haskell]
+----
+alpha :: forall a . F a -> G a
+----
+
+하스켈에서 ``forall a``는 선택 사항입니다(실제로 쓰려면 언어 확장 ``ExplicitForAll``을 켜야 합니다). 보통은 다음과 같이 적습니다.
+
+[source,haskell]
+----
+alpha :: F a -> G a
+----
+
+이 시그니처가 사실은 ``a``로 매개변수화된 함수들의 패밀리라는 점을 명심하세요. 하스켈 문법이 얼마나 간결한지 보여 주는 또 하나의 예입니다. {cpp}에서 비슷한 구문을 작성하면 조금 더 길어집니다.
+
+[source,cpp]
+----
+template<class A> G<A> alpha(F<A>);
+----
+
+하스켈의 다형 함수와 {cpp}의 제네릭 함수 사이에는 훨씬 더 깊은 차이가 있으며, 이는 두 언어에서 함수가 구현되고 타입 검사되는 방식에 그대로 드러납니다. 하스켈에서는 다형 함수가 모든 타입에 대해 균일하게 정의되어야 합니다. 단 하나의 공식이 모든 타입에 걸쳐 통용되어야 합니다. 이를 **매개변수 다형성(parametric polymorphism)**이라고 합니다.
+
+반면 {cpp}은 기본적으로 **임시 다형성(ad-hoc polymorphism)**을 지원합니다. 즉, 템플릿이 모든 타입에 대해 잘 정의될 필요는 없습니다. 어떤 템플릿이 특정 타입에서 동작할지 여부는 구체적인 타입이 타입 매개변수에 대입되는 인스턴스화(instantiation) 시점에 결정됩니다. 타입 검사가 지연되다 보니 안타깝게도 이해하기 힘든 오류 메시지가 쏟아지는 경우가 많습니다.
+
+{cpp}에는 또한 함수 오버로딩과 템플릿 특수화 메커니즘이 있어, 서로 다른 타입에 대해 같은 이름의 함수를 다르게 정의할 수 있습니다. 하스켈에서는 이 기능을 타입클래스와 타입 패밀리(type family)가 제공합니다.
+
+하스켈의 매개변수 다형성은 뜻밖의 결과를 낳습니다. ``F``와 ``G``가 함자일 때, 다음 타입을 갖는 임의의 다형 함수는
+
+[source,haskell]
+----
+alpha :: F a -> G a
+----
+
+자동으로 자연성 조건을 만족합니다. 이를 범주론 표기로 적으면 다음과 같습니다(여기서 ``f``는 함수 ``f {two-colons} a -> b``입니다).
+
+[stem]
+++++
+G\, f \circ \alpha_a = \alpha_b \circ F\, f
+++++
+
+하스켈에서 함자 ``G``가 사상 ``f``에 작용하는 것은 ``fmap``으로 구현됩니다. 먼저 명시적인 타입 주석을 단 의사 하스켈로 적어 보겠습니다.
+
+[stem]
+++++
+\mathrm{fmap}_G\; f \circ \mathrm{alpha}_a = \mathrm{alpha}_b \circ \mathrm{fmap}_F\; f
+++++
+
+타입 추론 덕분에 이러한 주석은 필요 없으며, 다음 등식이 성립합니다.
+
+[source,haskell]
+----
+fmap f . alpha = alpha . fmap f
+----
+
+물론 함수의 동등성은 코드로 표현할 수 없으므로 이 식이 실제 하스켈 코드는 아니지만, 프로그래머가 등식 추론에 활용하거나 컴파일러가 최적화를 구현하는 데 쓸 수 있는 항등식입니다.
+
+하스켈에서 자연성 조건이 자동으로 성립하는 이유는 "공짜 정리(theorems for free)"와 관련이 있습니다. 하스켈에서 자연 변환을 정의할 때 사용하는 매개변수 다형성은 구현에 아주 강력한 제약(모든 타입에 대해 단 하나의 공식)을 가합니다. 이 제약이 그러한 함수들에 관한 등식 정리로 번역되는 것입니다. 함자를 변환하는 함수의 경우, 바로 자연성 조건이 공짜 정리입니다.footnote:[공짜 정리에 대해 더 자세히 알고 싶다면 저자의 블로그 글 http://bartoszmilewski.com/2014/09/22/parametricity-money-for-nothing-and-theorems-for-free/[Parametricity: Money for Nothing and Theorems for Free]를 참고하세요.]
+
+앞서 하스켈의 함자를 이해하는 한 가지 방법으로 일반화된 컨테이너를 언급했습니다. 이 비유를 이어 가면, 자연 변환은 한 컨테이너의 내용물을 다른 컨테이너로 다시 포장하는 레시피라고 생각할 수 있습니다. 내용물 자체에는 손을 대지 않습니다. 수정하지도 않고 새로 만들어 내지도 않습니다. 그저 내용물 중 일부(때로는 여러 번 복사해서)를 새 컨테이너로 옮겨 담을 뿐입니다.
+
+그러면 자연성 조건은 다음과 같은 진술이 됩니다. ``fmap``을 적용해 내용물을 먼저 수정한 뒤 새 컨테이너로 옮겨 담든, 먼저 새 컨테이너로 옮겨 담은 뒤 새 컨테이너의 ``fmap``으로 내용물을 수정하든 결과가 똑같다는 것입니다. 재포장과 ``fmap``이라는 두 동작은 서로 직교(orthogonal)합니다. "한쪽은 달걀을 옮기고, 다른 쪽은 달걀을 삶는다"고 할 수 있습니다.
+
+하스켈에서 자연 변환의 몇 가지 예를 살펴봅시다. 첫 번째 예는 리스트 함자와 ``Maybe`` 함자 사이의 자연 변환입니다. 리스트가 비어 있지 않을 때만 첫 번째 원소를 반환하는 함수입니다.
+
+[source,haskell]
+----
+safeHead :: [a] -> Maybe a
+safeHead [] = Nothing
+safeHead (x:xs) = Just x
+----
+
+``a``에 대해 다형적인 함수이며 아무런 제약 없이 임의의 타입 ``a``에 대해 동작하므로 매개변수 다형성의 예입니다. 따라서 두 함자 사이의 자연 변환입니다. 그래도 스스로 납득할 수 있도록 자연성 조건을 직접 검증해 봅시다.
+
+[source,haskell]
+----
+fmap f . safeHead = safeHead . fmap f
+----
+
+두 가지 경우를 확인해야 합니다. 먼저 빈 리스트의 경우입니다.
+
+[source,haskell]
+----
+fmap f (safeHead []) = fmap f Nothing = Nothing
+safeHead (fmap f []) = safeHead [] = Nothing
+----
+
+다음은 비어 있지 않은 리스트의 경우입니다.
+
+[source,haskell]
+----
+fmap f (safeHead (x:xs)) = fmap f (Just x) = Just (f x)
+safeHead (fmap f (x:xs)) = safeHead (f x : fmap f xs) = Just (f x)
+----
+
+여기서 리스트의 ``fmap`` 구현
+
+[source,haskell]
+----
+fmap f [] = []
+fmap f (x:xs) = f x : fmap f xs
+----
+
+과 ``Maybe``의 ``fmap`` 구현
+
+[source,haskell]
+----
+fmap f Nothing = Nothing
+fmap f (Just x) = Just (f x)
+----
+
+을 사용했습니다.
+
+흥미로운 사례 중 하나는 두 함자 중 하나가 자명한 ``Const`` 함자인 경우입니다. ``Const`` 함자에서 출발하거나 ``Const`` 함자로 도착하는 자연 변환은 겉보기에 반환 타입이나 인자 타입이 다형적인 일반 함수처럼 보입니다.
+
+예를 들어 ``length``는 리스트 함자에서 ``Const Int`` 함자로 가는 자연 변환으로 볼 수 있습니다.
+
+[source,haskell]
+----
+length :: [a] -> Const Int a
+length [] = Const 0
+length (x:xs) = Const (1 + unConst (length xs))
+----
+
+여기서 ``unConst``는 ``Const`` 생성자 껍질을 벗겨 내는 함수입니다.
+
+[source,haskell]
+----
+unConst :: Const c a -> c
+unConst (Const x) = x
+----
+
+물론 실제로 ``length``는 다음과 같이 정의되므로,
+
+[source,haskell]
+----
+length :: [a] -> Int
+----
+
+이 함수가 사실 자연 변환이라는 점이 겉으로는 감춰져 있습니다.
+
+``Const`` 함자에서 __출발하는__ 매개변수 다형 함수를 찾기는 조금 더 어렵습니다. 무(無)에서 값을 만들어 내야 하기 때문입니다. 기껏해야 다음과 같은 함수 정도가 최선입니다.
+
+[source,haskell]
+----
+scam :: Const Int a -> Maybe a
+scam (Const x) = Nothing
+----
+
+이미 보았던 또 다른 흔한 함자이자 나중에 요네다 보조정리에서 핵심 역할을 맡게 될 함자는 ``Reader`` 함자입니다. 정의를 ``newtype``으로 다시 써 보겠습니다.
+
+[source,haskell]
+----
+newtype Reader e a = Reader (e -> a)
+----
+
+두 타입으로 매개변수화되어 있지만 두 번째 인자에 대해서만 (공변) 함자적입니다.
+
+[source,haskell]
+----
+instance Functor (Reader e) where
+    fmap f (Reader g) = Reader (\x -> f (g x))
+----
+
+모든 타입 ``e``에 대해, ``Reader e``에서 다른 임의의 함자 ``f``로 가는 자연 변환들의 패밀리를 정의할 수 있습니다. 나중에는 이 패밀리의 원소들이 언제나 ``f e``의 원소들과 일대일 대응을 이룬다는 사실을 보게 될 것입니다(<<ch-15-the-yoneda-lemma, 15장(요네다 보조정리)>>).
+
+예를 들어 원소가 ``()`` 하나뿐인 다소 자명한 유닛 타입 ``()``를 생각해 봅시다. 함자 ``Reader ()``는 임의의 타입 ``a``를 함수 타입 ``() -> a``로 사상합니다. 이는 집합 ``a``에서 원소 하나를 고르는 모든 함수들이며, 그 개수는 ``a``의 원소 개수와 같습니다. 이제 이 함자에서 ``Maybe`` 함자로 가는 자연 변환을 생각해 봅시다.
+
+[source,haskell]
+----
+alpha :: Reader () a -> Maybe a
+----
+
+이런 자연 변환은 오직 ``dumb``와 ``obvious`` 두 개뿐입니다.
+
+[source,haskell]
+----
+dumb (Reader _) = Nothing
+----
+
+그리고
+
+[source,haskell]
+----
+obvious (Reader g) = Just (g ())
+----
+
+(``g``로 할 수 있는 일은 유닛 값 ``()``에 적용하는 것뿐입니다.)
+
+실제로 요네다 보조정리가 예고한 대로, 이 두 변환은 ``Maybe ()`` 타입의 두 원소인 ``Nothing``과 ``Just ()``에 정확히 대응합니다. 요네다 보조정리는 나중에 다시 자세히 다루겠습니다. 지금은 맛보기일 뿐입니다.
+
+=== 자연성을 넘어서
+
+두 함자(``Const`` 함자라는 극단적인 경우 포함) 사이의 매개변수 다형 함수는 언제나 자연 변환입니다. 모든 표준 대수적 자료형은 함자이므로, 그런 타입들 사이의 다형 함수는 모두 자연 변환입니다.
+
+우리에게는 함수 타입도 있으며, 함수 타입은 반환 타입에 대해 함자적입니다. 이를 이용해 (``Reader`` 함자 같은) 함자를 만들고, 고차 함수인 자연 변환을 정의할 수 있습니다.
+
+그러나 함수 타입은 인자 타입에 대해서는 공변이 아니라 **반변(contravariant)**입니다. 물론 반변 함자는 반대 범주에서 출발하는 공변 함자와 동등합니다. 따라서 두 반변 함자 사이의 다형 함수 역시 범주론적 의미에서는 여전히 자연 변환입니다. 다만 반대 범주에서 하스켈 타입의 범주로 가는 함자 위에서 작동할 뿐입니다.
+
+이전에 보았던 반변 함자 예제를 떠올려 봅시다.
+
+[source,haskell]
+----
+newtype Op r a = Op (a -> r)
+----
+
+이 함자는 ``a``에 대해 반변입니다.
+
+[source,haskell]
+----
+instance Contravariant (Op r) where
+    contramap f (Op g) = Op (g . f)
+----
+
+예를 들어 ``Op Bool``에서 ``Op String``으로 가는 다형 함수를 다음과 같이 작성할 수 있습니다.
+
+[source,haskell]
+----
+predToStr (Op f) = Op (\x -> if f x then "T" else "F")
+----
+
+두 함자가 공변이 아니므로 이 함수는 **Hask**에서의 자연 변환은 아닙니다. 하지만 둘 다 반변이므로 "반대" 자연성 조건을 만족합니다.
+
+[source,haskell]
+----
+contramap f . predToStr = predToStr . contramap f
+----
+
+``contramap``의 시그니처 때문에 함수 ``f``의 방향이 ``fmap``을 쓸 때와 반대여야 한다는 점에 주목하세요.
+
+[source,haskell]
+----
+contramap :: (b -> a) -> (Op Bool a -> Op Bool b)
+----
+
+그렇다면 공변 함자도 아니고 반변 함자도 아닌 타입 생성자가 있을까요? 여기 한 가지 예가 있습니다.
+
+[source,haskell]
+----
+a -> a
+----
+
+같은 타입 ``a``가 음의(반변) 위치와 양의(공변) 위치에 모두 등장하므로 함자가 아닙니다. 이 타입에 대해서는 ``fmap``도 ``contramap``도 구현할 수 없습니다. 따라서 임의의 함자 ``f``에 대해 다음 시그니처를 갖는 함수는
+
+[source,haskell]
+----
+(a -> a) -> f a
+----
+
+자연 변환이 될 수 없습니다. 흥미롭게도 이런 경우까지 다루는 자연 변환의 일반화가 존재하며, 이를 **이자연 변환(dinatural transformation)**이라고 부릅니다. 끝(end)을 다룰 때 다시 만나게 될 것입니다.
+
+=== 함자 범주
+
+이제 함자 사이의 사상인 자연 변환을 손에 넣었으니, 함자들이 범주를 이루는지 물어보는 것은 지극히 자연스럽습니다. 실제로 범주를 이룹니다! 모든 범주 쌍 latexmath:[C]와 latexmath:[D]마다 하나의 **함자 범주(functor category)**가 존재합니다. 이 범주의 대상은 latexmath:[C]에서 latexmath:[D]로 가는 함자들이고, 사상은 그 함자들 사이의 자연 변환입니다.
+
+이를 위해서는 두 자연 변환의 합성을 정의해야 하지만 아주 쉽습니다. 자연 변환의 성분들은 사상이고, 우리는 사상을 합성하는 법을 이미 알고 있기 때문입니다.
+
+함자 latexmath:[F]에서 latexmath:[G]로 가는 자연 변환 latexmath:[\alpha]를 생각해 봅시다. 대상 latexmath:[a]에서의 성분은 다음 사상입니다.
+
+[stem]
+++++
+\alpha_a :: F\, a \to G\, a
+++++
+
+이제 latexmath:[\alpha]를, 함자 latexmath:[G]에서 latexmath:[H]로 가는 자연 변환 latexmath:[\beta]와 합성하고 싶습니다. latexmath:[a]에서의 latexmath:[\beta]의 성분은 다음 사상입니다.
+
+[stem]
+++++
+\beta_a :: G\, a \to H\, a
+++++
+
+이 두 사상은 합성할 수 있으며, 그 합성은 또 하나의 사상이 됩니다.
+
+[stem]
+++++
+\beta_a \circ \alpha_a :: F\, a \to H\, a
+++++
+
+이 사상을 latexmath:[\alpha] 다음에 latexmath:[\beta]를 적용한 두 자연 변환의 합성 latexmath:[\beta \cdot \alpha]의 성분으로 삼습니다.
+
+[stem]
+++++
+(\beta \cdot \alpha)_a = \beta_a \circ \alpha_a
+++++
+
+[[fig-ch10-vertical]]
+[caption="그림 10-6. "]
+.자연 변환의 수직 합성 β · α
+image::ch10-5_vertical.jpg[자연 변환의 수직 합성]
+
+<<fig-ch10-verticalnaturality>>을 한 번 (유심히) 들여다보면 이 합성의 결과가 실제로 latexmath:[F]에서 latexmath:[H]로 가는 자연 변환임을 확신할 수 있습니다.
+
+[stem]
+++++
+H\, f \circ (\beta \cdot \alpha)_a = (\beta \cdot \alpha)_b \circ F\, f
+++++
+
+[[fig-ch10-verticalnaturality]]
+[caption="그림 10-7. "]
+.수직 합성된 자연 변환이 자연성 조건을 만족함을 보여 주는 도식
+image::ch10-6_verticalnaturality.jpg[수직 합성된 자연 변환의 자연성 도식]
+
+자연 변환의 성분인 일반 사상의 합성이 결합 법칙을 만족하므로, 자연 변환의 합성 역시 결합 법칙을 만족합니다.
+
+마지막으로 각 함자 latexmath:[F]마다 항등 사상
+
+[stem]
+++++
+\mathrm{id}_{F\, a} :: F\, a \to F\, a
+++++
+
+을 성분으로 갖는 항등 자연 변환 latexmath:[1_F]가 존재합니다.
+
+따라서 함자들은 실제로 범주를 이룹니다.
+
+표기법에 대해 한마디 덧붙이겠습니다. 저는 손더스 맥 레인(Saunders Mac Lane)을 따라 방금 설명한 종류의 자연 변환 합성에 점(latexmath:[\cdot])을 사용합니다. 자연 변환을 합성하는 방법이 두 가지이기 때문입니다. 방금 본 방식은 이를 그리는 도식에서 함자들을 보통 수직으로 쌓아 올리기 때문에 **수직 합성(vertical composition)**이라고 부릅니다. 수직 합성은 함자 범주를 정의하는 데 핵심적입니다. **수평 합성(horizontal composition)**은 곧바로 설명하겠습니다.
+
+[[fig-ch10-vertical-diagram]]
+[caption="그림 10-8. "]
+.함자를 수직으로 쌓아 표현한 자연 변환의 수직 합성
+image::ch10-6a_vertical.jpg[함자를 수직으로 쌓아 표현한 자연 변환의 수직 합성]
+
+두 범주 latexmath:[C]와 latexmath:[D] 사이의 함자 범주는 latexmath:[\mathrm{Fun}(C, D)]나 latexmath:[\lbrack C, D \rbrack]로 표기하며, 때로는 latexmath:[D^C]로도 씁니다. 마지막 표기법은 함자 범주 자체가 또 다른 어떤 범주의 함수 대상(지수 대상)으로 간주될 수 있음을 암시합니다. 정말 그럴까요?
+
+지금까지 쌓아 올린 추상화의 계층을 내려다봅시다. 우리는 대상과 사상의 모임인 범주에서 출발했습니다. 범주들 자체(엄밀히는 대상들이 집합을 이루는 __작은__ 범주들)는 한 단계 더 높은 범주 **Cat**의 대상입니다. 그 범주의 사상은 함자입니다. 따라서 **Cat**의 홈 집합은 함자들의 집합입니다. 예를 들어 latexmath:[\mathbf{Cat}(C, D)]는 두 범주 latexmath:[C]와 latexmath:[D] 사이의 함자들의 집합입니다.
+
+[[fig-ch10-cathomset]]
+[caption="그림 10-9. "]
+.Cat에서의 홈 집합은 두 범주 사이의 함자들의 집합이다
+image::ch10-7_cathomset.jpg[Cat에서의 홈 집합]
+
+함자 범주 latexmath:[\lbrack C, D \rbrack] 역시 두 범주 사이의 함자들의 집합(여기에 자연 변환을 사상으로 더한 것)입니다. 그 대상들은 latexmath:[\mathbf{Cat}(C, D)]의 원소들과 정확히 같습니다. 게다가 함자 범주도 하나의 범주이므로 그 자체가 **Cat**의 대상이어야 합니다(마침 두 작은 범주 사이의 함자 범주 자체도 작은 범주입니다). 한 범주의 홈 집합과 같은 범주의 대상 사이에 대응 관계가 생긴 것입니다. 바로 앞 장에서 보았던 지수 대상과 똑같은 상황입니다. **Cat**에서 지수 대상을 어떻게 구성하는지 살펴봅시다.
+
+기억하시겠지만 지수 대상을 구성하려면 먼저 곱을 정의해야 합니다. **Cat**에서는 이 작업이 비교적 쉽습니다. 작은 범주는 대상들의 __집합__이고, 우리는 집합의 데카르트 곱을 정의할 줄 알기 때문입니다. 따라서 곱 범주 latexmath:[C \times D]의 대상은 그저 latexmath:[C]의 대상 하나와 latexmath:[D]의 대상 하나로 이루어진 쌍 ``(c, d)``입니다. 마찬가지로 두 쌍 ``(c, d)``와 ``(c', d')`` 사이의 사상은 ``f {two-colons} c -> c'``와 ``g {two-colons} d -> d'``로 이루어진 사상의 쌍 ``(f, g)``입니다. 이 사상 쌍들은 성분별로 합성되며, 항등 사상의 쌍이 언제나 항등원 역할을 합니다. 요약하자면 **Cat**은 임의의 범주 쌍에 대해 지수 대상 latexmath:[D^C]가 존재하는 완전한 데카르트 닫힌 범주입니다. 그리고 **Cat**에서 "대상"이란 곧 범주이므로, latexmath:[D^C]는 하나의 범주이며 우리는 이를 latexmath:[C]와 latexmath:[D] 사이의 함자 범주와 동일시할 수 있습니다.
+
+=== 2-범주
+
+이 점을 정리했으니 이제 **Cat**을 좀 더 자세히 들여다봅시다. 정의상 **Cat**의 모든 홈 집합은 함자들의 집합입니다. 하지만 방금 보았듯이 두 대상 사이의 함자들은 단순한 집합보다 더 풍부한 구조를 지닙니다. 자연 변환을 사상으로 삼아 하나의 범주를 이루기 때문입니다. 함자가 **Cat**의 사상이므로, 자연 변환은 **사상 사이의 사상**인 셈입니다.
+
+이처럼 더 풍부한 구조는 **2-범주(2-category)**의 한 예입니다. 2-범주는 대상과 사상(이 맥락에서는 **1-사상(1-morphism)**이라 부르기도 합니다) 외에, 사상 사이의 사상인 **2-사상(2-morphism)**까지 포함하는 범주의 일반화입니다.
+
+**Cat**을 2-범주로 바라보면 구성 요소는 다음과 같습니다.
+
+* 대상: (작은) 범주
+* 1-사상: 범주 사이의 함자
+* 2-사상: 함자 사이의 자연 변환
+
+두 범주 latexmath:[C]와 latexmath:[D] 사이에는 홈 집합 대신 **홈 범주(Hom-category)**인 함자 범주 latexmath:[D^C]가 있습니다. 여기에는 일반적인 함자 합성이 있습니다. 즉, latexmath:[D^C]의 함자 latexmath:[F]와 latexmath:[E^D]의 함자 latexmath:[G]를 합성해 latexmath:[E^C]의 함자 latexmath:[G \circ F]를 얻습니다. 동시에 각 홈 범주 내부에서의 합성, 즉 함자들 사이의 자연 변환(2-사상)의 수직 합성도 존재합니다.
+
+[[fig-ch10-cat-2-cat]]
+[caption="그림 10-10. "]
+.대상, 1-사상(함자), 2-사상(자연 변환)을 갖춘 2-범주로서의 Cat
+image::ch10-8_cat-2-cat.jpg[2-범주로서의 Cat]
+
+2-범주에 두 종류의 합성이 존재하니 자연스레 이런 질문이 떠오릅니다. 이 둘은 서로 어떻게 상호작용할까요?
+
+**Cat**에서 두 함자(1-사상)를 골라 봅시다.
+
+[stem]
+++++
+\begin{aligned}
+F &:: C \to D \\
+G &:: D \to E
+\end{aligned}
+++++
+
+그리고 이들의 합성을 생각합니다.
+
+[stem]
+++++
+G \circ F :: C \to E
+++++
+
+이제 각각 함자 latexmath:[F]와 latexmath:[G]에 작용하는 두 자연 변환 latexmath:[\alpha]와 latexmath:[\beta]가 있다고 합시다.
+
+[stem]
+++++
+\begin{aligned}
+\alpha &:: F \to F' \\
+\beta &:: G \to G'
+\end{aligned}
+++++
+
+[[fig-ch10-horizontal-functors]]
+[caption="그림 10-11. "]
+.서로 다른 함자 범주에 속한 두 자연 변환 α와 β
+image::ch10-10_horizontal.jpg[서로 다른 함자 범주에 속한 두 자연 변환]
+
+latexmath:[\alpha]의 도착 대상과 latexmath:[\beta]의 출발 대상이 다르므로 이 둘에는 수직 합성을 적용할 수 없습니다. 사실 이들은 각각 latexmath:[D^C]와 latexmath:[E^D]라는 서로 다른 함자 범주에 속해 있습니다. 그러나 latexmath:[F']의 도착 범주가 latexmath:[G']의 출발 범주(둘 다 범주 latexmath:[D])와 같으므로 함자 latexmath:[F']와 latexmath:[G']는 합성할 수 있습니다. 그렇다면 두 합성 함자 latexmath:[G' \circ F']와 latexmath:[G \circ F] 사이에는 어떤 관계가 있을까요?
+
+손에 쥔 latexmath:[\alpha]와 latexmath:[\beta]를 이용해 latexmath:[G \circ F]에서 latexmath:[G' \circ F']로 가는 자연 변환을 정의할 수 있을까요? 그 구성을 스케치해 보겠습니다.
+
+[[fig-ch10-horizontal-components]]
+[caption="그림 10-12. "]
+.수평 합성 β ∘ α의 성분을 구성하는 도식
+image::ch10-9_horizontal.jpg[수평 합성의 성분을 구성하는 도식]
+
+여느 때처럼 latexmath:[C]의 대상 latexmath:[a]에서 출발합니다. 그 상은 latexmath:[D]에서 두 대상 latexmath:[F\, a]와 latexmath:[F'\, a]로 갈라집니다. 또한 이 두 대상을 잇는 사상, 즉 latexmath:[\alpha]의 성분이 존재합니다.
+
+[stem]
+++++
+\alpha_a :: F\, a \to F'\, a
+++++
+
+이제 latexmath:[D]에서 latexmath:[E]로 넘어가면, 이 두 대상은 다시 네 대상으로 갈라집니다.
+
+[stem]
+++++
+G(F\, a), \quad G'(F\, a), \quad G(F'\, a), \quad G'(F'\, a)
+++++
+
+그리고 사각형을 이루는 네 개의 사상이 생깁니다. 그중 두 사상은 자연 변환 latexmath:[\beta]의 성분이고,
+
+[stem]
+++++
+\begin{aligned}
+\beta_{F\, a} &:: G(F\, a) \to G'(F\, a) \\
+\beta_{F'\, a} &:: G(F'\, a) \to G'(F'\, a)
+\end{aligned}
+++++
+
+나머지 두 사상은 두 함자에 의한 latexmath:[\alpha_a]의 상입니다(함자는 사상을 매핑하므로).
+
+[stem]
+++++
+\begin{aligned}
+G\, \alpha_a &:: G(F\, a) \to G(F'\, a) \\
+G'\, \alpha_a &:: G'(F\, a) \to G'(F'\, a)
+\end{aligned}
+++++
+
+사상이 꽤 많군요. 우리의 목표는 latexmath:[G(F\, a)]에서 latexmath:[G'(F'\, a)]로 가는 사상, 즉 두 함자 latexmath:[G \circ F]와 latexmath:[G' \circ F']를 연결하는 자연 변환의 성분 후보를 찾는 것입니다. 사실 latexmath:[G(F\, a)]에서 latexmath:[G'(F'\, a)]로 가는 경로는 하나가 아니라 두 가지입니다.
+
+[stem]
+++++
+\begin{aligned}
+&G'\, \alpha_a \circ \beta_{F\, a} \\
+&\beta_{F'\, a} \circ G\, \alpha_a
+\end{aligned}
+++++
+
+다행히도 우리가 만든 사각형이 바로 latexmath:[\beta]에 대한 자연성 사각형이므로 이 두 경로는 정확히 같습니다.
+
+이로써 latexmath:[G \circ F]에서 latexmath:[G' \circ F']로 가는 자연 변환의 성분을 정의했습니다. 인내심만 충분하다면 이 변환이 자연성 조건을 만족한다는 사실도 아주 직관적으로 증명할 수 있습니다.
+
+이 자연 변환을 latexmath:[\alpha]와 latexmath:[\beta]의 **수평 합성(horizontal composition)**이라 부르며 다음과 같이 적습니다.
+
+[stem]
+++++
+\beta \circ \alpha :: G \circ F \to G' \circ F'
+++++
+
+여기서도 맥 레인을 따라 수평 합성에 작은 동그라미(latexmath:[\circ])를 썼지만, 그 자리에 별표(latexmath:[*])를 쓰는 문헌도 자주 볼 수 있습니다.
+
+범주론에는 이런 경험 법칙이 있습니다. 합성이 보일 때마다 범주를 찾아보라는 것입니다. 자연 변환의 수직 합성은 함자 범주 안에 살고 있습니다. 그렇다면 수평 합성은 어떨까요? 수평 합성은 어느 범주에 살고 있을까요?
+
+이를 알아내는 방법은 **Cat**을 옆으로 돌려 바라보는 것입니다. 자연 변환을 함자 사이의 화살표가 아니라 **범주 사이의 화살표**로 보자는 것입니다. 자연 변환은 자신이 변환하는 함자들이 연결하는 두 범주 사이에 걸쳐 있습니다. 따라서 자연 변환이 곧 이 두 범주를 연결한다고 생각할 수 있습니다.
+
+[[fig-ch10-sideways]]
+[caption="그림 10-13. "]
+.자연 변환을 범주 사이의 화살표로 바라본 Cat의 측면 관점
+image::ch10-sideways.jpg[자연 변환을 범주 사이의 화살표로 바라본 관점]
+
+**Cat**의 두 대상인 범주 latexmath:[C]와 latexmath:[D]에 집중해 봅시다. latexmath:[C]와 latexmath:[D]를 연결하는 함자들 사이를 오가는 자연 변환들의 집합이 있습니다. 이 자연 변환들이 latexmath:[C]에서 latexmath:[D]로 가는 새로운 화살표가 됩니다. 같은 이치로 latexmath:[D]와 latexmath:[E]를 연결하는 함자들 사이의 자연 변환들을 latexmath:[D]에서 latexmath:[E]로 가는 새로운 화살표로 취급할 수 있습니다. 바로 수평 합성이 이 화살표들의 합성입니다.
+
+latexmath:[C]에서 latexmath:[C]로 가는 항등 화살표도 있습니다. latexmath:[C] 위의 항등 함자를 자기 자신으로 사상하는 항등 자연 변환입니다. 수평 합성의 항등원은 수직 합성의 항등원이기도 하지만, 그 역은 성립하지 않는다는 점에 주목하세요.
+
+마지막으로 두 합성은 다음 **교환 법칙(interchange law)**을 만족합니다.
+
+[stem]
+++++
+(\beta' \cdot \alpha') \circ (\beta \cdot \alpha) = (\beta' \circ \beta) \cdot (\alpha' \circ \alpha)
+++++
+
+여기서 손더스 맥 레인의 말을 그대로 인용하겠습니다. "독자는 이 사실을 증명하는 데 필요한 자명한 도식들을 직접 그려 보는 즐거움을 누릴 수 있을 것이다."
+
+앞으로 유용하게 쓰일 표기법이 하나 더 있습니다. **Cat**을 이렇게 옆으로 바라보는 해석에서는 대상에서 대상으로 가는 방법이 함자를 쓰는 것과 자연 변환을 쓰는 것 두 가지가 됩니다. 하지만 함자 화살표를 특수한 종류의 자연 변환, 즉 그 함자에 작용하는 항등 자연 변환으로 재해석할 수 있습니다. 그래서 다음과 같은 표기를 자주 보게 됩니다.
+
+[stem]
+++++
+F \circ \alpha
+++++
+
+여기서 latexmath:[F]는 latexmath:[D]에서 latexmath:[E]로 가는 함자이고, latexmath:[\alpha]는 latexmath:[C]에서 latexmath:[D]로 가는 두 함자 사이의 자연 변환입니다. 함자와 자연 변환을 직접 합성할 수는 없으므로, 이 식은 latexmath:[\alpha] 뒤에 항등 자연 변환 latexmath:[1_F]를 수평 합성한 것으로 해석합니다.
+
+마찬가지로
+
+[stem]
+++++
+\alpha \circ F
+++++
+
+는 latexmath:[1_F] 뒤에 latexmath:[\alpha]를 수평 합성한 것입니다.
+
+=== 마치며
+
+이로써 이 책의 1부를 마칩니다. 우리는 범주론의 기본 어휘를 모두 익혔습니다. 대상과 범주는 명사로, 사상·함자·자연 변환은 동사로 생각할 수 있습니다. 사상은 대상을 연결하고, 함자는 범주를 연결하며, 자연 변환은 함자를 연결합니다.
+
+하지만 동시에 한 추상화 수준에서 동작(동사)으로 보였던 것이 다음 수준에서는 대상(명사)이 된다는 사실도 보았습니다. 사상들의 집합은 함수 대상이 됩니다. 대상이 되었으므로 이제 다른 사상의 출발 대상이나 도착 대상이 될 수 있습니다. 이것이 바로 고차 함수의 핵심 아이디어입니다.
+
+함자는 대상을 대상으로 사상하므로 타입 생성자, 즉 매개변수 타입으로 쓸 수 있습니다. 또한 함자는 사상을 사상으로 사상하므로 고차 함수 ``fmap``이기도 합니다. ``Const``, 곱, 쌍대곱 같은 단순한 함자들을 조합하면 수많은 대수적 자료형을 만들어 낼 수 있습니다. 함수 타입 역시 공변 및 반변 함자성을 지니며, 이를 통해 대수적 자료형을 더욱 확장할 수 있습니다.
+
+함자는 함자 범주의 대상으로 바라볼 수도 있습니다. 그렇게 되면 함자들은 또 다른 사상인 자연 변환의 출발 대상과 도착 대상이 됩니다. 그리고 자연 변환은 특별한 종류의 다형 함수입니다.
+
+=== 도전 과제
+
+. ``Maybe`` 함자에서 리스트 함자로 가는 자연 변환을 정의하고, 그에 대한 자연성 조건을 증명하세요.
+. ``Reader ()``와 리스트 함자 사이의 서로 다른 자연 변환을 최소 두 개 이상 정의하세요. ``()``의 리스트는 서로 다른 것이 몇 개나 있을까요?
+. 앞의 연습 문제를 ``Reader Bool``과 ``Maybe``에 대해 이어서 풀어 보세요.
+. 자연 변환의 수평 합성이 자연성 조건을 만족함을 보이세요(힌트: 성분을 사용하세요). 도식 추적(diagram chasing)을 연습하기에 아주 좋은 문제입니다.
+. 교환 법칙을 증명하는 데 필요한 자명한 도식들을 직접 그려 보는 일이 얼마나 즐거운지 짧은 에세이를 써 보세요.
+. 서로 다른 ``Op`` 함자들 사이의 변환에 대해 반대 자연성 조건을 테스트하는 몇 가지 테스트 케이스를 만들어 보세요. 예를 들어 다음과 같은 선택을 해 볼 수 있습니다.
++
+[source,haskell]
+----
+op :: Op Bool Int
+op = Op (\x -> x > 0)
+----
++
+그리고
++
+[source,haskell]
+----
+f :: String -> Int
+f x = read x
+----
+
+=== 감사의 글
+
+수학과 논리를 검토해 주신 거숌 베이저먼(Gershom Bazerman)과, 자발적으로 편집을 도와주신 앙드레 반 뮬레브룩(André van Meulebrouck)께 감사드립니다.

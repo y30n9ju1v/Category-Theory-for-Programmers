@@ -1,0 +1,541 @@
+ifndef::imagesdir[:imagesdir: images]
+ifndef::stem[:stem: latexmath]
+ifndef::xrefstyle[:xrefstyle: short]
+
+[[ch-22-monads-categorically]]
+== 범주론으로 본 모나드
+
+프로그래머에게 모나드 이야기를 꺼내면 십중팔구 부수 효과(effect) 이야기로 흘러가게 됩니다. 반면 수학자에게 모나드는 대수(algebra)에 관한 개념입니다. 대수는 프로그래밍에서도 중요한 역할을 하므로 나중에 자세히 다루겠지만, 먼저 대수와 모나드의 관계에 대한 직관을 살짝 짚고 넘어가겠습니다. 지금은 다소 두루뭉술한 설명처럼 들릴 수 있지만 잠시만 따라와 주시기 바랍니다.
+
+대수는 식(expression)을 만들고, 조작하며, 평가(evaluate)하는 학문입니다. 식은 연산자를 이용해 구성됩니다. 다음과 같은 간단한 식을 생각해 봅시다.
+
+[stem]
+++++
+x^2 + 2x + 1
+++++
+
+이 식은 ``x`` 같은 변수와 ``1``, ``2`` 같은 상수가 덧셈이나 곱셈 같은 연산자로 결합되어 이루어집니다. 프로그래머는 흔히 식을 트리(tree)로 생각합니다.
+
+[[fig-ch22-exptree]]
+[caption="그림 22-1. "]
+.수식 latexmath:[x^2 + 2x + 1]을 표현한 수식 트리
+image::ch22-exptree.png[수식 x^2 + 2x + 1을 표현한 수식 트리]
+
+트리는 컨테이너이므로, 더 일반적으로 보면 식은 변수를 담는 컨테이너라고 할 수 있습니다. 범주론에서 컨테이너는 자기 함자(endofunctor)로 표현합니다. 변수 ``x``에 타입 ``a``를 부여하면, 식의 타입은 ``m a``가 됩니다. 여기서 ``m``은 수식 트리를 만들어 내는 자기 함자입니다. (단순하지 않고 가지가 뻗어 나가는 식은 대개 재귀적으로 정의된 자기 함자로 생성합니다.)
+
+식에 대해 수행할 수 있는 가장 흔한 연산은 무엇일까요? 바로 치환(substitution), 즉 변수를 다른 식으로 바꾸는 연산입니다. 예를 들어 앞선 식에서 ``x``를 ``y - 1``로 치환하면 다음 식을 얻습니다.
+
+[stem]
+++++
+(y - 1)^2 + 2(y - 1) + 1
+++++
+
+방금 어떤 일이 일어났는지 살펴봅시다. 타입 ``m a``인 식을 가져와, ``a -> m b`` 타입의 변환을 적용했습니다(여기서 ``b``는 변수 ``y``의 타입을 나타냅니다). 그 결과로 얻은 것은 타입 ``m b``인 식입니다. 이를 타입 시그니처로 적어 보면 다음과 같습니다.
+
+[source,haskell]
+----
+m a -> (a -> m b) -> m b
+----
+
+그렇습니다. 바로 모나드 바인드(``>>=``)의 시그니처입니다.
+
+여기까지가 모나드에 대한 동기 부여였습니다. 이제 모나드의 수학적 정의로 들어가 봅시다. 수학자들은 프로그래머와 다른 표기법을 사용합니다. 자기 함자에는 문자 latexmath:[T]를 즐겨 쓰고, ``join``에는 그리스 문자 latexmath:[\mu], ``return``에는 latexmath:[\eta]를 사용합니다. ``join``과 ``return``은 모두 다형 함수이므로, 자연 변환에 대응하리라고 짐작할 수 있습니다.
+
+따라서 범주론에서 **모나드(monad)**는 한 쌍의 자연 변환 latexmath:[\mu]와 latexmath:[\eta]를 갖춘 자기 함자 latexmath:[T]로 정의합니다.
+
+latexmath:[\mu]는 함자 latexmath:[T]의 제곱 latexmath:[T^2]에서 다시 latexmath:[T]로 가는 자연 변환입니다. 여기서 제곱이란 단순히 함자를 자기 자신과 합성한 latexmath:[T \circ T]를 뜻합니다(이러한 제곱은 자기 함자에 대해서만 가능합니다).
+
+[stem]
+++++
+\mu :: T^2 \to T
+++++
+
+대상 latexmath:[a]에서 이 자연 변환의 성분은 다음 사상입니다.
+
+[stem]
+++++
+\mu_a :: T(T a) \to T a
+++++
+
+이는 __Hask__에서 앞서 정의한 ``join``으로 바로 번역됩니다.
+
+latexmath:[\eta]는 항등 함자 latexmath:[I]에서 latexmath:[T]로 가는 자연 변환입니다.
+
+[stem]
+++++
+\eta :: I \to T
+++++
+
+항등 함자 latexmath:[I]를 대상 latexmath:[a]에 적용하면 그대로 latexmath:[a]가 되므로, latexmath:[\eta]의 성분은 다음 사상으로 주어집니다.
+
+[stem]
+++++
+\eta_a :: a \to T a
+++++
+
+이는 앞서 정의한 ``return``으로 바로 번역됩니다.
+
+이 두 자연 변환은 몇 가지 추가 법칙을 만족해야 합니다. 이를 바라보는 한 가지 관점은, 이 법칙들이 자기 함자 latexmath:[T]에 대한 클라이슬리 범주(Kleisli category)를 정의할 수 있게 해 준다는 것입니다. latexmath:[a]에서 latexmath:[b]로 가는 클라이슬리 화살표는 사상 latexmath:[a \to T b]로 정의된다는 점을 떠올려 봅시다. 이러한 두 화살표의 합성(아래첨자 latexmath:[T]가 붙은 원 기호로 표기하겠습니다)은 latexmath:[\mu]를 이용해 구현할 수 있습니다.
+
+[stem]
+++++
+g \circ_T f = \mu_c \circ (T g) \circ f
+++++
+
+여기서
+
+[stem]
+++++
+\begin{aligned}
+f &:: a \to T b \\
+g &:: b \to T c
+\end{aligned}
+++++
+
+입니다. 이때 latexmath:[T]는 함자이므로 사상 latexmath:[g]에 적용할 수 있습니다. 하스켈 표기법으로 쓰면 이 공식이 더 익숙하게 보일 것입니다.
+
+[source,haskell]
+----
+f >=> g = join . fmap g . f
+----
+
+또는 인자를 명시해 성분 형태로 쓰면 다음과 같습니다.
+
+[source,haskell]
+----
+(f >=> g) a = join (fmap g (f a))
+----
+
+대수적 해석의 관점에서 보면, 이는 두 번의 치환을 연달아 합성하는 것에 지나지 않습니다.
+
+클라이슬리 화살표들이 범주를 이루려면 그 합성이 결합 법칙을 만족해야 하고, latexmath:[\eta_a]가 latexmath:[a]에서의 항등 클라이슬리 화살표 역할을 해야 합니다. 이 요구 조건은 latexmath:[\mu]와 latexmath:[\eta]에 대한 모나드 법칙으로 번역됩니다. 그런데 이 법칙들을 모노이드 법칙에 훨씬 더 가까운 형태로 유도하는 또 다른 방법이 있습니다. 실제로 latexmath:[\mu]는 흔히 **곱셈(multiplication)**, latexmath:[\eta]는 **단위(unit)**라고 부릅니다.
+
+거칠게 말하면, 결합 법칙은 latexmath:[T]의 세제곱인 latexmath:[T^3]을 latexmath:[T]로 축약하는 두 가지 방법이 동일한 결과를 내야 한다는 뜻입니다. 그리고 두 개의 단위 법칙(왼쪽 및 오른쪽 단위 법칙)은 latexmath:[T]에 latexmath:[\eta]를 적용한 뒤 latexmath:[\mu]로 축약하면 원래의 latexmath:[T]를 그대로 돌려받아야 한다는 뜻입니다.
+
+자연 변환과 함자를 함께 합성하다 보면 조금 헷갈릴 수 있으므로, 수평 합성(horizontal composition)을 잠깐 복습해 봅시다. 예를 들어 latexmath:[T^3]은 latexmath:[T^2] 뒤에 latexmath:[T]를 합성한 것으로 볼 수 있습니다. 여기에 두 자연 변환의 수평 합성을 적용할 수 있습니다.
+
+[stem]
+++++
+I_T \circ \mu
+++++
+
+[[fig-ch22-assoc1]]
+[caption="그림 22-2. "]
+.수평 합성 latexmath:[I_T \circ \mu]를 latexmath:[T^3]에 적용해 latexmath:[T \circ T]를 얻는 도식
+image::ch22-assoc1.png[수평 합성 I_T o mu를 T^3에 적용해 T o T를 얻는 도식]
+
+그러면 latexmath:[T \circ T]를 얻고, 여기에 다시 latexmath:[\mu]를 적용해 latexmath:[T]로 축약할 수 있습니다. 여기서 latexmath:[I_T]는 latexmath:[T]에서 latexmath:[T]로 가는 항등 자연 변환입니다. 이런 형태의 수평 합성 latexmath:[I_T \circ \mu]는 흔히 latexmath:[T \circ \mu]로 줄여 씁니다. 함자와 자연 변환을 직접 합성하는 것은 말이 되지 않으므로, 이 문맥에서 latexmath:[T]는 반드시 latexmath:[I_T]를 뜻할 수밖에 없어 표기에 모호함이 없습니다.
+
+이 과정을 (자기) 함자 범주 latexmath:[[\mathcal{C}, \mathcal{C}\]] 안의 도식으로도 그릴 수 있습니다.
+
+[[fig-ch22-assoc2]]
+[caption="그림 22-3. "]
+.함자 범주 latexmath:[[\mathcal{C}, \mathcal{C}\]]에서 본 latexmath:[T^3]의 축약 경로
+image::ch22-assoc2.png[함자 범주 [C, C]에서 본 T^3의 축약 경로]
+
+다른 방법으로는 latexmath:[T^3]을 latexmath:[T^2 \circ T]의 합성으로 보고 여기에 latexmath:[\mu \circ T]를 적용할 수도 있습니다. 결과는 마찬가지로 latexmath:[T \circ T]가 되며, 이를 다시 latexmath:[\mu]로 축약해 latexmath:[T]를 얻습니다. 결합 법칙은 이 두 경로가 같은 결과를 내도록 요구합니다.
+
+[[fig-ch22-assoc]]
+[caption="그림 22-4. "]
+.모나드의 결합 법칙을 나타내는 가환 도식
+image::ch22-assoc.png[모나드의 결합 법칙을 나타내는 가환 도식]
+
+비슷하게, latexmath:[T] 뒤에 항등 함자 latexmath:[I]를 합성한 것에 수평 합성 latexmath:[\eta \circ T]를 적용하면 latexmath:[T^2]를 얻고, 이를 다시 latexmath:[\mu]로 축약할 수 있습니다. 그 결과는 latexmath:[T]에 항등 자연 변환을 직접 적용한 것과 같아야 합니다. 마찬가지로 latexmath:[T \circ \eta]에 대해서도 같은 조건이 성립해야 합니다.
+
+[[fig-ch22-unitlawcomp-1]]
+[caption="그림 22-5. "]
+.모나드의 왼쪽·오른쪽 단위 법칙을 나타내는 가환 도식
+image::ch22-unitlawcomp-1.png[모나드의 왼쪽·오른쪽 단위 법칙을 나타내는 가환 도식]
+
+이 법칙들이 클라이슬리 화살표의 합성이 실제로 범주의 법칙을 만족하도록 보장한다는 점은 직접 확인해 보실 수 있습니다.
+
+모나드와 모노이드 사이의 유사성은 놀라울 정도입니다. 곱셈 latexmath:[\mu], 단위 latexmath:[\eta], 결합 법칙, 그리고 단위 법칙까지 모두 갖추고 있습니다. 하지만 지금까지 우리가 알고 있던 모노이드의 정의는 모나드를 모노이드로 설명하기에는 너무 좁습니다. 그러니 모노이드의 개념을 일반화해 봅시다.
+
+=== 모노이드 범주
+
+먼저 전통적인 모노이드의 정의로 돌아가 봅시다. 모노이드는 이항 연산과 단위(unit)라 불리는 특별한 원소를 갖춘 집합입니다. 하스켈에서는 이를 타입클래스로 표현할 수 있습니다.
+
+[source,haskell]
+----
+class Monoid m where
+    mappend :: m -> m -> m
+    mempty  :: m
+----
+
+이항 연산 ``mappend``는 결합 법칙과 단위 법칙(즉, 단위 원소 ``mempty``를 곱해도 아무 변화가 없음)을 만족해야 합니다.
+
+하스켈에서 ``mappend``의 정의가 커링(curried)되어 있다는 점에 주목하세요. 이는 ``m``의 모든 원소를 하나의 함수로 사상하는 것으로 해석할 수 있습니다.
+
+[source,haskell]
+----
+mappend :: m -> (m -> m)
+----
+
+바로 이 해석에서, 자기 사상 ``(m -> m)``이 모노이드의 원소를 나타내는 단일 대상 범주로서의 모노이드 정의가 나왔습니다. 하지만 하스켈에는 커링이 내장되어 있으므로, 곱셈을 다음과 같이 다르게 정의하며 출발할 수도 있었습니다.
+
+[source,haskell]
+----
+mu :: (m, m) -> m
+----
+
+여기서는 데카르트 곱 ``(m, m)``이 곱해질 원소 쌍의 출발 대상이 됩니다.
+
+이 정의는 또 다른 일반화의 길을 제시합니다. 바로 데카르트 곱을 범주론적 곱(categorical product)으로 대체하는 것입니다. 곱이 전역적으로 정의된 범주에서 출발해 대상 latexmath:[m] 하나를 고르고, 곱셈을 다음과 같은 사상으로 정의할 수 있습니다.
+
+[stem]
+++++
+\mu :: m \times m \to m
+++++
+
+그런데 문제가 하나 있습니다. 임의의 범주에서는 대상의 내부를 들여다볼 수 없는데, 단위 원소는 어떻게 고를까요? 여기에는 묘수가 있습니다. 원소를 하나 선택하는 일이 단원 집합(singleton set)에서 출발하는 함수와 동등하다는 점을 기억하시나요? 하스켈에서는 ``mempty``의 정의를 다음과 같은 함수로 바꿀 수 있습니다.
+
+[source,haskell]
+----
+eta :: () -> m
+----
+
+단원 집합은 **Set**의 종결 대상(terminal object)이므로, 이 정의를 종결 대상 latexmath:[t]를 가진 임의의 범주로 일반화하는 것이 자연스럽습니다.
+
+[stem]
+++++
+\eta :: t \to m
+++++
+
+이렇게 하면 원소를 직접 언급하지 않고도 단위 "원소"를 골라낼 수 있습니다.
+
+모노이드를 단일 대상 범주로 정의했을 때와 달리, 여기서는 모노이드 법칙이 자동으로 만족되지 않으므로 우리가 직접 부과해야 합니다. 하지만 이 법칙들을 공식화하려면 먼저 기반이 되는 범주론적 곱 자체의 모노이드 구조를 확립해야 합니다. 먼저 하스켈에서 모노이드 구조가 어떻게 작동하는지 떠올려 봅시다.
+
+결합 법칙부터 시작합니다. 하스켈에서 이에 해당하는 등식 법칙은 다음과 같습니다.
+
+[source,haskell]
+----
+mu (x, mu (y, z)) = mu (mu (x, y), z)
+----
+
+이를 다른 범주로 일반화하려면 함수(사상) 간의 등식으로 다시 써야 합니다. 개별 변수에 대한 작용을 추상화해 없애야 하는데, 다시 말해 포인트 프리(point-free) 표기법을 사용해야 합니다. 데카르트 곱이 쌍함자(bifunctor)라는 사실을 알므로, 좌변은 다음과 같이 쓸 수 있습니다.
+
+[source,haskell]
+----
+(mu . bimap id mu)(x, (y, z))
+----
+
+우변은 다음과 같습니다.
+
+[source,haskell]
+----
+(mu . bimap mu id)((x, y), z)
+----
+
+우리가 원하던 형태에 거의 다 왔습니다. 아쉽게도 데카르트 곱은 엄밀하게 결합적이지 않습니다. ``(x, (y, z))``는 ``((x, y), z)``와 같지 않으므로, 단순히 포인트 프리 형태로 다음처럼 적을 수는 없습니다.
+
+[source,haskell]
+----
+mu . bimap id mu = mu . bimap mu id
+----
+
+반면 이 두 가지 중첩된 쌍은 서로 동형(isomorphic)입니다. 둘 사이를 변환해 주는 가역 함수가 존재하며, 이를 **결합자(associator)**라고 부릅니다.
+
+[source,haskell]
+----
+alpha :: ((a, b), c) -> (a, (b, c))
+alpha ((x, y), z) = (x, (y, z))
+----
+
+결합자의 도움을 받으면 ``mu``에 대한 포인트 프리 결합 법칙을 다음과 같이 쓸 수 있습니다.
+
+[source,haskell]
+----
+mu . bimap id mu . alpha = mu . bimap mu id
+----
+
+단위 법칙에도 비슷한 기법을 적용할 수 있습니다. 새로운 표기법에서 단위 법칙은 다음과 같은 형태를 띱니다.
+
+[source,haskell]
+----
+mu (eta (), x) = x
+mu (x, eta ()) = x
+----
+
+이는 다음과 같이 다시 쓸 수 있습니다.
+
+[source,haskell]
+----
+(mu . bimap eta id) ((), x) = lambda ((), x)
+(mu . bimap id eta) (x, ()) = rho (x, ())
+----
+
+동형 사상 ``lambda``와 ``rho``는 각각 **왼쪽 단위자(left unitor)**와 **오른쪽 단위자(right unitor)**라고 부릅니다. 이들은 유닛 ``()``이 동형 사상까지 고려했을 때(up to isomorphism) 데카르트 곱의 항등원임을 증명합니다.
+
+[source,haskell]
+----
+lambda :: ((), a) -> a
+lambda ((), x) = x
+----
+
+[source,haskell]
+----
+rho :: (a, ()) -> a
+rho (x, ()) = x
+----
+
+따라서 단위 법칙의 포인트 프리 버전은 다음과 같습니다.
+
+[source,haskell]
+----
+mu . bimap eta id = lambda
+mu . bimap id eta = rho
+----
+
+기반이 되는 데카르트 곱 자체가 타입 범주에서 모노이드 곱셈처럼 작동한다는 사실을 이용해, ``mu``와 ``eta``에 대한 포인트 프리 모노이드 법칙을 공식화했습니다. 다만 데카르트 곱의 결합 법칙과 단위 법칙은 동형 사상까지만 성립한다는 점을 유념해야 합니다.
+
+알고 보니 이 법칙들은 곱과 종결 대상을 가진 모든 범주로 일반화할 수 있습니다. 범주론적 곱은 실제로 동형 사상까지 결합 법칙을 만족하고, 종결 대상 역시 동형 사상까지 단위 원소 역할을 합니다. 결합자와 두 단위자는 자연 동형 사상(natural isomorphism)입니다. 이 법칙들은 가환 도식으로 나타낼 수 있습니다.
+
+[[fig-ch22-assocmon]]
+[caption="그림 22-6. "]
+.범주론적 곱과 종결 대상을 갖춘 범주에서의 모노이드 결합 법칙과 단위 법칙 도식
+image::ch22-assocmon.png[범주론적 곱과 종결 대상을 갖춘 범주에서의 모노이드 결합 법칙과 단위 법칙 도식]
+
+곱이 쌍함자이기 때문에 한 쌍의 사상을 들어 올릴(lift) 수 있다는 점에 주목하세요. 하스켈에서는 이를 ``bimap``으로 수행했습니다.
+
+여기서 멈추고, 범주론적 곱과 종결 대상을 가진 모든 범주 위에서 모노이드를 정의할 수 있다고 말할 수도 있습니다. 대상 latexmath:[m]과 모노이드 법칙을 만족하는 두 사상 latexmath:[\mu], latexmath:[\eta]를 고를 수만 있다면 모노이드를 얻기 때문입니다. 하지만 여기서 한 걸음 더 나아갈 수 있습니다. latexmath:[\mu]와 latexmath:[\eta]의 법칙을 공식화하는 데 완전한 범주론적 곱이 꼭 필요한 것은 아닙니다. 곱은 사영(projection)을 사용하는 보편 구성으로 정의된다는 점을 떠올려 봅시다. 그런데 우리는 모노이드 법칙을 공식화할 때 사영을 단 한 번도 쓰지 않았습니다.
+
+곱은 아니지만 곱처럼 행동하는 쌍함자를 **텐서 곱(tensor product)**이라고 부르며, 흔히 중위 연산자 latexmath:[\otimes]로 표기합니다. 텐서 곱의 일반적인 정의는 다소 까다롭지만 여기서는 깊이 파고들지 않겠습니다. 가장 중요한 성질인 동형 사상까지의 결합 법칙을 비롯해 핵심 성질만 나열하겠습니다.
+
+마찬가지로 대상 latexmath:[t]가 반드시 종결 대상일 필요도 없습니다. 우리는 종결 대상의 고유 성질, 즉 임의의 대상에서 latexmath:[t]로 가는 유일한 사상이 존재한다는 성질을 전혀 사용하지 않았습니다. 우리가 요구하는 것은 오직 텐서 곱과 조화롭게 어우러지는 것, 다시 말해 동형 사상까지 텐서 곱의 단위 원소 역할을 하는 것입니다. 이제 이를 모두 종합해 봅시다.
+
+**모노이드 범주(monoidal category)**는 텐서 곱이라 불리는 쌍함자
+
+[stem]
+++++
+\otimes :: \mathcal{C} \times \mathcal{C} \to \mathcal{C}
+++++
+
+와 **단위 대상(unit object)**이라 불리는 특정 대상 latexmath:[i], 그리고 각각 결합자, 왼쪽 단위자, 오른쪽 단위자라 불리는 세 개의 자연 동형 사상을 갖춘 범주 latexmath:[\mathcal{C}]입니다.
+
+[stem]
+++++
+\begin{aligned}
+\alpha_{a\, b\, c} &:: (a \otimes b) \otimes c \to a \otimes (b \otimes c) \\
+\lambda_a &:: i \otimes a \to a \\
+\rho_a &:: a \otimes i \to a
+\end{aligned}
+++++
+
+(네 개의 텐서 곱을 단순화하기 위한 일관성 조건(coherence condition)도 함께 요구됩니다.)
+
+중요한 점은 텐서 곱이 우리에게 친숙한 수많은 쌍함자를 아우른다는 사실입니다. 특히 곱과 쌍대곱에도 적용되고, 잠시 후 보겠지만 자기 함자의 합성에도 적용됩니다(또한 데이 합성곱(Day convolution) 같은 좀 더 특수한 곱에도 작동합니다). 모노이드 범주는 앞으로 풍부화된 범주(enriched category)를 공식화하는 데 핵심적인 역할을 하게 됩니다.
+
+=== 모노이드 범주 안의 모노이드
+
+이제 더 일반적인 무대인 모노이드 범주 안에서 모노이드를 정의할 준비가 되었습니다. 먼저 대상 latexmath:[m] 하나를 고릅니다. 텐서 곱을 이용하면 latexmath:[m]의 거듭제곱을 만들 수 있습니다. latexmath:[m]의 제곱은 latexmath:[m \otimes m]입니다. latexmath:[m]의 세제곱을 만드는 방법은 두 가지가 있지만, 결합자를 통해 서로 동형입니다. 더 높은 거듭제곱도 마찬가지입니다(바로 이 지점에서 일관성 조건이 필요합니다). 모노이드를 구성하려면 두 개의 사상을 골라야 합니다.
+
+[stem]
+++++
+\begin{aligned}
+\mu &:: m \otimes m \to m \\
+\eta &:: i \to m
+\end{aligned}
+++++
+
+여기서 latexmath:[i]는 텐서 곱의 단위 대상입니다.
+
+[[fig-ch22-monoid-1]]
+[caption="그림 22-7. "]
+.모노이드 범주 안의 모노이드 대상 latexmath:[m]과 사상 latexmath:[\mu], latexmath:[\eta]
+image::ch22-monoid-1.jpg[모노이드 범주 안의 모노이드 대상 m과 사상 mu, eta]
+
+이 사상들은 결합 법칙과 단위 법칙을 만족해야 하며, 이는 다음 가환 도식으로 표현됩니다.
+
+[[fig-ch22-assoctensor]]
+[caption="그림 22-8. "]
+.모노이드 범주 안의 모노이드가 만족해야 하는 결합 법칙 도식
+image::ch22-assoctensor.jpg[모노이드 범주 안의 모노이드가 만족해야 하는 결합 법칙 도식]
+
+[[fig-ch22-unitmon]]
+[caption="그림 22-9. "]
+.모노이드 범주 안의 모노이드가 만족해야 하는 단위 법칙 도식
+image::ch22-unitmon.jpg[모노이드 범주 안의 모노이드가 만족해야 하는 단위 법칙 도식]
+
+latexmath:[\mu \otimes \mathrm{id}]나 latexmath:[\eta \otimes \mathrm{id}] 같은 곱을 만들기 위해 한 쌍의 사상을 들어 올려야 하므로, 텐서 곱이 쌍함자여야 한다는 점이 필수적입니다. 이 도식들은 앞서 범주론적 곱에 대해 얻었던 결과를 곧바로 일반화한 것에 지나지 않습니다.
+
+=== 모노이드로서의 모나드
+
+모노이드 구조는 뜻밖의 곳에서도 불쑥 나타납니다. 그런 곳 중 하나가 바로 함자 범주입니다. 눈을 살짝 가늘게 뜨고 보면, 함자 합성이 일종의 곱셈처럼 보일지도 모릅니다. 문제는 아무 두 함자나 합성할 수 없다는 점입니다. 한 함자의 도착 범주가 다른 함자의 출발 범주와 일치해야 합니다. 이는 사상 합성의 일반적인 규칙일 뿐이며, 우리가 알다시피 함자는 실제로 범주 **Cat**의 사상입니다. 하지만 자기 사상(endomorphism, 같은 대상으로 되돌아오는 사상)이 언제나 합성 가능하듯이, 자기 함자도 언제나 합성할 수 있습니다. 주어진 범주 latexmath:[\mathcal{C}]에 대해 latexmath:[\mathcal{C}]에서 latexmath:[\mathcal{C}]로 가는 자기 함자들은 함자 범주 latexmath:[[\mathcal{C}, \mathcal{C}\]]를 이룹니다. 이 범주의 대상은 자기 함자이고, 사상은 자기 함자들 사이의 자연 변환입니다. 이 범주에서 임의의 두 대상, 예컨대 자기 함자 latexmath:[F]와 latexmath:[G]를 꺼내면 세 번째 대상인 latexmath:[F \circ G], 즉 두 함자의 합성을 만들어 낼 수 있습니다.
+
+자기 함자 합성은 텐서 곱의 좋은 후보일까요? 먼저 그것이 쌍함자임을 확인해야 합니다. 한 쌍의 사상—여기서는 자연 변환—을 들어 올리는 데 사용할 수 있을까요? 텐서 곱에 대한 ``bimap``의 시그니처는 다음과 같은 모양일 것입니다.
+
+[stem]
+++++
+\mathrm{bimap} :: (a \to b) \to (c \to d) \to (a \otimes c \to b \otimes d)
+++++
+
+여기서 대상을 자기 함자로, 화살표를 자연 변환으로, 텐서 곱을 합성으로 바꾸면 다음을 얻습니다.
+
+[stem]
+++++
+(F \to F') \to (G \to G') \to (F \circ G \to F' \circ G')
+++++
+
+이것이 수평 합성의 특수한 경우라는 것을 알아보실 수 있을 것입니다.
+
+[[fig-ch22-horizcomp]]
+[caption="그림 22-10. "]
+.자기 함자 범주에서 텐서 곱의 쌍함자 작용에 해당하는 수평 합성
+image::ch22-horizcomp.png[자기 함자 범주에서 텐서 곱의 쌍함자 작용에 해당하는 수평 합성]
+
+또한 우리에게는 항등 자기 함자 latexmath:[I]가 있어, 새로운 텐서 곱인 자기 함자 합성의 항등원 역할을 맡길 수 있습니다. 게다가 함자 합성은 결합 법칙을 만족합니다. 사실 결합 법칙과 단위 법칙이 엄밀하게(strict) 성립하므로 결합자나 두 단위자조차 필요하지 않습니다. 따라서 자기 함자들은 함자 합성을 텐서 곱으로 갖는 **엄밀한 모노이드 범주(strict monoidal category)**를 이룹니다.
+
+이 범주 안의 모노이드는 무엇일까요? 그것은 하나의 대상—즉 자기 함자 latexmath:[T]—과 두 개의 사상—즉 자연 변환—으로 이루어집니다.
+
+[stem]
+++++
+\begin{aligned}
+\mu &:: T \circ T \to T \\
+\eta &:: I \to T
+\end{aligned}
+++++
+
+그뿐만이 아닙니다. 모노이드 법칙을 그려 보면 다음과 같습니다.
+
+[[fig-ch22-assoc-2]]
+[caption="그림 22-11. "]
+.자기 함자 범주에서의 모노이드 결합 법칙
+image::ch22-assoc-2.png[자기 함자 범주에서의 모노이드 결합 법칙]
+
+[[fig-ch22-unitlawcomp]]
+[caption="그림 22-12. "]
+.자기 함자 범주에서의 모노이드 단위 법칙
+image::ch22-unitlawcomp.png[자기 함자 범주에서의 모노이드 단위 법칙]
+
+이것들은 우리가 앞서 보았던 모나드 법칙과 정확히 일치합니다. 이제 손더스 매클레인(Saunders Mac Lane)의 유명한 격언을 온전히 이해하실 수 있을 것입니다.
+
+[quote, 손더스 매클레인(Saunders Mac Lane)]
+____
+결국 모나드는 자기 함자 범주 안의 모노이드에 불과하다.
+(All told, monad is just a monoid in the category of endofunctors.)
+____
+
+함수형 프로그래밍 컨퍼런스에서 티셔츠에 이 문구가 새겨진 모습을 보신 적이 있을지도 모릅니다.
+
+=== 수반에서 나오는 모나드
+
+<<ch-18-adjunctions, 18장(수반)>>에서 살펴본 수반 latexmath:[L \dashv R]은 두 범주 latexmath:[\mathcal{C}]와 latexmath:[\mathcal{D}] 사이를 오가는 한 쌍의 함자입니다. 이 둘을 합성하는 방법은 두 가지가 있으며, 그 결과 두 개의 자기 함자 latexmath:[R \circ L]과 latexmath:[L \circ R]이 생겨납니다. 수반의 정의에 따라 이 자기 함자들은 단위(unit)와 쌍대단위(counit)라 불리는 두 자연 변환을 통해 항등 함자와 연결됩니다.
+
+[stem]
+++++
+\begin{aligned}
+\eta &:: I_{\mathcal{D}} \to R \circ L \\
+\varepsilon &:: L \circ R \to I_{\mathcal{C}}
+\end{aligned}
+++++
+
+수반의 단위가 모나드의 단위와 똑같이 생겼다는 점이 단번에 눈에 띕니다. 실제로 자기 함자 latexmath:[R \circ L]은 모나드입니다. latexmath:[\eta]와 짝을 이룰 적절한 latexmath:[\mu]만 정의하면 됩니다. latexmath:[\mu]는 자기 함자의 제곱에서 자기 함자 자신으로 가는 자연 변환이므로, 수반 함자들로 적으면 다음과 같습니다.
+
+[stem]
+++++
+R \circ L \circ R \circ L \to R \circ L
+++++
+
+실제로 쌍대단위를 이용하면 한가운데의 latexmath:[L \circ R]을 찌부러뜨려 없앨 수 있습니다. latexmath:[\mu]의 정확한 공식은 다음 수평 합성으로 주어집니다.
+
+[stem]
+++++
+\mu = R \circ \varepsilon \circ L
+++++
+
+모나드 법칙은 수반의 단위와 쌍대단위가 만족하는 항등식과 교환 법칙(interchange law)으로부터 자연스럽게 따라 나옵니다.
+
+수반은 보통 두 개의 범주를 수반하기 때문에 하스켈에서는 수반에서 유도된 모나드를 많이 보지 못합니다. 하지만 지수 대상, 즉 함수 대상의 정의는 예외입니다. 이 수반을 이루는 두 자기 함자는 다음과 같습니다.
+
+[stem]
+++++
+\begin{aligned}
+L\, z &= z \times s \\
+R\, b &= s \Rightarrow b
+\end{aligned}
+++++
+
+이 둘의 합성이 익숙한 상태 모나드(state monad)라는 사실을 알아보실 수 있을 것입니다.
+
+[stem]
+++++
+R(L\, z) = s \Rightarrow (z \times s)
+++++
+
+하스켈에서는 이 모나드를 앞서 다음과 같이 보았습니다.
+
+[source,haskell]
+----
+newtype State s a = State (s -> (a, s))
+----
+
+이 수반도 하스켈로 옮겨 봅시다. 왼쪽 함자는 곱 함자입니다.
+
+[source,haskell]
+----
+newtype Prod s a = Prod (a, s)
+----
+
+오른쪽 함자는 리더(reader) 함자입니다.
+
+[source,haskell]
+----
+newtype Reader s a = Reader (s -> a)
+----
+
+이 둘은 다음과 같이 수반을 이룹니다.
+
+[source,haskell]
+----
+instance Adjunction (Prod s) (Reader s) where
+  counit (Prod (Reader f, s)) = f s
+  unit a = Reader (\s -> Prod (a, s))
+----
+
+곱 함자 뒤에 리더 함자를 합성한 것이 실제로 상태 함자와 동등하다는 점은 쉽게 확인할 수 있습니다.
+
+[source,haskell]
+----
+newtype State s a = State (s -> (a, s))
+----
+
+예상대로 수반의 ``unit``은 상태 모나드의 ``return`` 함수와 동등합니다. ``counit``은 함수를 인자에 적용해 평가하는 방식으로 동작합니다. 이는 ``runState`` 함수의 언커링(uncurried) 버전임을 알 수 있습니다.
+
+[source,haskell]
+----
+runState :: State s a -> s -> (a, s)
+runState (State f) s = f s
+----
+
+(``counit``에서는 쌍에 대해 작용하므로 언커링된 형태입니다.)
+
+이제 상태 모나드의 ``join``을 자연 변환 latexmath:[\mu]의 성분으로 정의할 수 있습니다. 이를 위해 세 자연 변환의 수평 합성이 필요합니다.
+
+[stem]
+++++
+\mu = R \circ \varepsilon \circ L
+++++
+
+다시 말해 쌍대단위 latexmath:[\varepsilon]을 리더 함자 한 겹 너머로 밀어 넣어야 합니다. 여기서 곧바로 ``fmap``을 호출할 수는 없는데, 그렇게 하면 컴파일러가 ``Reader`` 함자가 아니라 ``State`` 함자의 ``fmap``을 선택하기 때문입니다. 하지만 리더 함자의 ``fmap``은 단순히 왼쪽 함수 합성이라는 사실을 떠올려 봅시다. 따라서 함수 합성을 직접 사용하면 됩니다.
+
+먼저 ``State`` 데이터 생성자를 벗겨 내어 ``State`` 함자 안에 들어 있는 함수를 드러내야 합니다. 이 작업은 ``runState``로 수행합니다.
+
+[source,haskell]
+----
+ssa :: State s (State s a)
+runState ssa :: s -> (State s a, s)
+----
+
+그다음 여기에 ``uncurry runState``로 정의되는 쌍대단위를 왼쪽 합성합니다. 마지막으로 결과를 다시 ``State`` 데이터 생성자로 감싸 줍니다.
+
+[source,haskell]
+----
+join :: State s (State s a) -> State s a
+join ssa = State (uncurry runState . runState ssa)
+----
+
+이것이 바로 ``State`` 모나드의 ``join`` 구현입니다.
+
+모든 수반이 모나드를 만들어 낼 뿐만 아니라 그 역도 성립합니다. 즉, 모든 모나드는 두 수반 함자의 합성으로 분해될 수 있습니다. 다만 이러한 분해는 유일하지 않습니다.
+
+또 다른 자기 함자인 latexmath:[L \circ R]에 대해서는 <<ch-23-comonads, 23장(코모나드)>>에서 다루겠습니다.

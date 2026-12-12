@@ -1,0 +1,374 @@
+ifndef::imagesdir[:imagesdir: images]
+ifndef::stem[:stem: latexmath]
+ifndef::xrefstyle[:xrefstyle: short]
+
+[[ch-04-kleisli-categories]]
+== 클라이슬리 범주
+
+=== 로그의 합성
+
+지금까지 타입과 순수 함수를 범주로 모델링하는 방법을 살펴보았습니다. 또한 범주론으로 부수 효과, 즉 순수하지 않은 함수를 모델링하는 방법도 있다고 언급했습니다. 그중 한 가지 예로 실행 내역을 로깅하거나 추적하는 함수를 살펴보겠습니다. 명령형 언어에서는 보통 다음과 같이 전역 상태를 변경하는 방식으로 구현할 것입니다.
+
+[source,cpp]
+----
+string logger;
+
+bool negate(bool b) {
+    logger += "Not so! ";
+    return !b;
+}
+----
+
+이 함수는 메모이제이션을 적용했을 때 로그를 남기지 못하므로 순수 함수가 아니라는 사실을 이미 알고 계실 것입니다. 이 함수에는 **부수 효과**가 있습니다.
+
+현대 프로그래밍에서는 동시성 때문에 생기는 복잡함만 생각하더라도 가변 전역 상태를 최대한 피하려 합니다. 이런 코드를 라이브러리에 넣는 일은 결코 없을 것입니다.
+
+다행히 이 함수를 순수하게 만들 수 있습니다. 로그를 입력과 출력으로 명시적으로 주고받으면 됩니다. 문자열 인자를 하나 추가하고, 원래의 반환값과 갱신된 로그 문자열을 쌍(pair)으로 묶어 반환해 봅시다.
+
+[source,cpp]
+----
+pair<bool, string> negate(bool b, string logger) {
+    return make_pair(!b, logger + "Not so! ");
+}
+----
+
+이 함수는 순수합니다. 부수 효과가 없고, 같은 인자로 호출할 때마다 항상 같은 쌍을 반환하며, 필요하다면 메모이제이션할 수도 있습니다. 하지만 로그의 누적적인 성격을 생각해 보면, 특정 호출에 이르는 모든 가능한 이력을 전부 메모이제이션해야 합니다. 다음과 같은 호출마다 별도의 메모 항목이 생길 것입니다.
+
+[source,cpp]
+----
+negate(true, "It was the best of times. ");
+----
+
+그리고
+
+[source,cpp]
+----
+negate(true, "It was the worst of times. ");
+----
+
+이런 식입니다.
+
+게다가 라이브러리 함수의 인터페이스로도 썩 좋지 않습니다. 호출자가 반환값의 문자열을 무시하는 것은 큰 부담이 아니지만, 입력으로 문자열을 넘겨주도록 강제하는 것은 꽤 불편할 수 있습니다.
+
+덜 침습적인 방식으로 같은 일을 할 수는 없을까요? 관심사를 분리할 방법은 없을까요? 이 간단한 예제에서 ``negate`` 함수의 주된 목적은 불리언 값을 반전시키는 것입니다. 로깅은 부차적인 일입니다. 물론 기록할 메시지 자체는 해당 함수에 고유한 것이지만, 메시지들을 하나의 연속된 로그로 취합하는 작업은 별개의 관심사입니다. 함수가 여전히 문자열을 만들어 내기는 하되, 전체 로그를 관리하는 부담은 덜어 주고 싶습니다. 그래서 나온 절충안이 바로 이것입니다.
+
+[source,cpp]
+----
+pair<bool, string> negate(bool b) {
+    return make_pair(!b, "Not so! ");
+}
+----
+
+핵심 아이디어는 로그를 함수 호출 **사이에서** 취합하는 것입니다.
+
+이 방식이 어떻게 동작하는지 보기 위해 조금 더 현실적인 예제로 넘어가 보겠습니다. 문자열을 받아 소문자를 대문자로 바꾸는 함수가 하나 있습니다.
+
+[source,cpp]
+----
+string toUpper(string s) {
+    string result;
+    int (*toupperp)(int) = &toupper; // toupper는 오버로드되어 있습니다
+    transform(begin(s), end(s), back_inserter(result), toupperp);
+    return result;
+}
+----
+
+그리고 공백 경계를 기준으로 문자열을 분할해 문자열 벡터로 반환하는 또 다른 함수가 있습니다.
+
+[source,cpp]
+----
+vector<string> toWords(string s) {
+    return words(s);
+}
+----
+
+실제 분할 작업은 보조 함수 ``words``가 수행합니다.
+
+[source,cpp]
+----
+vector<string> words(string s) {
+    vector<string> result{""};
+    for (auto i = begin(s); i != end(s); ++i)
+    {
+        if (isspace(*i))
+            result.push_back("");
+        else
+            result.back() += *i;
+    }
+    return result;
+}
+----
+
+[[fig-ch04-piggyback]]
+[caption="그림 4-1. "]
+.원래 반환값에 메시지 문자열을 업어 보내는(piggyback) 모습
+image::ch04-piggyback.jpg[원래 반환값에 메시지 문자열을 업어 보내는 모습]
+
+이제 ``toUpper``와 ``toWords``를 수정하여 원래의 반환값에 메시지 문자열을 업어 보내도록(piggyback) 만들고 싶습니다.
+
+이 함수들의 반환값을 "꾸며(embellish)" 보겠습니다. 임의의 타입 ``A``의 값을 첫 번째 성분으로, 문자열을 두 번째 성분으로 갖는 쌍을 감싸는 템플릿 ``Writer``를 정의해 일반화하겠습니다.
+
+[source,cpp]
+----
+template<class A>
+using Writer = pair<A, string>;
+----
+
+꾸며진 함수들은 다음과 같습니다.
+
+[source,cpp]
+----
+Writer<string> toUpper(string s) {
+    string result;
+    int (*toupperp)(int) = &toupper;
+    transform(begin(s), end(s), back_inserter(result), toupperp);
+    return make_pair(result, "toUpper ");
+}
+
+Writer<vector<string>> toWords(string s) {
+    return make_pair(words(s), "toWords ");
+}
+----
+
+이제 이 두 함수를 합성하여, 문자열을 대문자로 바꾸고 단어로 분할하면서 동시에 그 작업의 로그까지 남기는 또 하나의 꾸며진 함수를 만들고 싶습니다. 다음과 같이 작성할 수 있습니다.
+
+[source,cpp]
+----
+Writer<vector<string>> process(string s) {
+    auto p1 = toUpper(s);
+    auto p2 = toWords(p1.first);
+    return make_pair(p2.first, p1.second + p2.second);
+}
+----
+
+목표를 이루었습니다. 이제 로그 취합은 더 이상 개별 함수의 관심사가 아닙니다. 각 함수는 자신의 메시지만 만들어 내고, 그 메시지들은 외부에서 하나의 더 큰 로그로 이어 붙여집니다.
+
+그런데 프로그램 전체를 이런 스타일로 작성한다고 상상해 보세요. 반복적이고 실수하기 쉬운 코드의 악몽이 될 것입니다. 하지만 우리는 프로그래머입니다. 반복적인 코드를 다루는 법을 잘 알고 있습니다. 바로 **추상화**입니다! 다만 이번 추상화는 평범한 추상화가 아닙니다. 우리는 **함수 합성** 자체를 추상화해야 합니다. 합성이야말로 범주론의 본질이므로, 코드를 더 쓰기 전에 이 문제를 범주론의 관점에서 분석해 보겠습니다.
+
+=== Writer 범주
+
+부가 기능을 업어 보내기 위해 여러 함수의 반환 타입을 꾸미는 아이디어는 매우 생산적이며, 앞으로도 수많은 사례를 만나게 될 것입니다. 출발점은 평범한 타입과 함수의 범주입니다. 타입들은 그대로 대상으로 남겨 두고, 사상을 꾸며진 함수들로 다시 정의하겠습니다.
+
+예를 들어 ``int``에서 ``bool``로 가는 함수 ``isEven``을 꾸미고 싶다고 합시다. 이 함수를 꾸며진 함수로 표현되는 사상으로 바꿉니다. 여기서 중요한 점은 꾸며진 함수가 실제로는 쌍을 반환하더라도, 이 사상은 여전히 대상 ``int``와 대상 ``bool`` 사이의 화살표로 간주된다는 것입니다.
+
+[source,cpp]
+----
+pair<bool, string> isEven(int n) {
+    return make_pair(n % 2 == 0, "isEven ");
+}
+----
+
+범주의 법칙에 따르면, 이 사상은 대상 ``bool``에서 출발해 다른 어떤 대상으로 가는 사상과도 합성할 수 있어야 합니다. 특히 앞서 만든 ``negate``와 합성할 수 있어야 합니다.
+
+[source,cpp]
+----
+pair<bool, string> negate(bool b) {
+    return make_pair(!b, "Not so! ");
+}
+----
+
+입출력 타입이 맞지 않으므로, 당연히 일반 함수를 합성하듯이 이 두 사상을 합성할 수는 없습니다. 두 사상의 합성은 다음과 같은 형태가 되어야 합니다.
+
+[source,cpp]
+----
+pair<bool, string> isOdd(int n) {
+    pair<bool, string> p1 = isEven(n);
+    pair<bool, string> p2 = negate(p1.first);
+    return make_pair(p2.first, p1.second + p2.second);
+}
+----
+
+이로써 우리가 새로 구성하고 있는 범주에서 두 사상을 합성하는 공식이 완성되었습니다.
+
+. 첫 번째 사상에 해당하는 꾸며진 함수를 실행합니다.
+. 결과 쌍의 첫 번째 성분을 꺼내 두 번째 사상에 해당하는 꾸며진 함수에 넘겨줍니다.
+. 첫 번째 결과의 두 번째 성분(문자열)과 두 번째 결과의 두 번째 성분(문자열)을 이어 붙입니다.
+. 최종 결과의 첫 번째 성분과 이어 붙인 문자열을 묶어 새로운 쌍으로 반환합니다.
+
+이 합성을 {cpp}에서 고차 함수로 추상화하려면, 우리 범주의 세 대상에 대응하는 세 타입을 매개변수로 받는 템플릿을 사용해야 합니다. 이 템플릿은 규칙에 따라 합성 가능한 꾸며진 함수 두 개를 받아, 세 번째 꾸며진 함수를 반환합니다.
+
+[source,cpp]
+----
+template<class A, class B, class C>
+function<Writer<C>(A)> compose(function<Writer<B>(A)> m1,
+                               function<Writer<C>(B)> m2)
+{
+    return [m1, m2](A x) {
+        auto p1 = m1(x);
+        auto p2 = m2(p1.first);
+        return make_pair(p2.first, p1.second + p2.second);
+    };
+}
+----
+
+이제 앞선 예제로 돌아가, 이 새 템플릿을 사용해 ``toUpper``와 ``toWords``의 합성을 구현할 수 있습니다.
+
+[source,cpp]
+----
+Writer<vector<string>> process(string s) {
+    return compose<string, string, vector<string>>(toUpper, toWords)(s);
+}
+----
+
+여전히 ``compose`` 템플릿에 타입을 일일이 넘겨주는 잡음이 많습니다. 반환 타입 추론을 지원하는 일반화 람다 함수(generalized lambda function)를 제공하는 {cpp}14 호환 컴파일러가 있다면 이를 깔끔하게 없앨 수 있습니다(이 코드는 에릭 니블러(Eric Niebler)의 작품입니다).
+
+[source,cpp]
+----
+auto const compose = [](auto m1, auto m2) {
+    return [m1, m2](auto x) {
+        auto p1 = m1(x);
+        auto p2 = m2(p1.first);
+        return make_pair(p2.first, p1.second + p2.second);
+    };
+};
+----
+
+이 새로운 정의를 사용하면 ``process``의 구현은 다음과 같이 단순해집니다.
+
+[source,cpp]
+----
+Writer<vector<string>> process(string s) {
+    return compose(toUpper, toWords)(s);
+}
+----
+
+하지만 아직 끝나지 않았습니다. 새 범주에서 합성은 정의했지만, **항등 사상**은 무엇일까요? 일반 항등 함수가 아닙니다! 항등 사상은 타입 ``A``에서 다시 타입 ``A``로 가는 사상이어야 하므로, 다음과 같은 형태의 꾸며진 함수여야 합니다.
+
+[source,cpp]
+----
+Writer<A> identity(A);
+----
+
+그리고 합성에 대해 항등원처럼 동작해야 합니다. 우리가 정의한 합성을 들여다보면, 항등 사상은 인자를 변경 없이 그대로 통과시키면서 로그에는 빈 문자열만 보태야 한다는 사실을 알 수 있습니다.
+
+[source,cpp]
+----
+template<class A>
+Writer<A> identity(A x) {
+    return make_pair(x, "");
+}
+----
+
+방금 정의한 범주가 진짜 적법한 범주라는 사실은 쉽게 확인할 수 있습니다. 특히 우리의 합성은 자명하게 결합 법칙을 만족합니다. 각 쌍의 첫 번째 성분에 일어나는 일을 따라가 보면 그저 결합 법칙을 만족하는 일반 함수 합성일 뿐입니다. 두 번째 성분들은 서로 이어 붙여지며, 문자열 이어 붙이기 역시 결합 법칙을 만족합니다.
+
+눈치 빠른 독자라면 이 구성을 문자열 모노이드뿐만 아니라 **임의의 모노이드**로 손쉽게 일반화할 수 있다는 사실을 알아채셨을 것입니다. ``+``와 ``""`` 대신 ``compose`` 안에서는 ``mappend``를, ``identity`` 안에서는 ``mempty``를 쓰면 됩니다. 로그를 굳이 문자열로만 제한할 이유는 전혀 없습니다. 훌륭한 라이브러리 작성자라면 라이브러리가 동작하기 위한 최소한의 제약 조건을 찾아낼 줄 알아야 합니다. 여기서 로깅 라이브러리가 요구하는 유일한 조건은 로그가 모노이드의 성질을 갖는다는 것뿐입니다.
+
+=== 하스켈로 구현한 Writer
+
+하스켈로 같은 내용을 작성하면 훨씬 간결하며, 컴파일러로부터도 훨씬 많은 도움을 받을 수 있습니다. 먼저 ``Writer`` 타입을 정의하는 것으로 시작해 보겠습니다.
+
+[source,haskell]
+----
+type Writer a = (a, String)
+----
+
+여기서는 {cpp}의 ``typedef``(또는 ``using``)에 해당하는 타입 별칭(type alias)을 정의했습니다. ``Writer`` 타입은 타입 변수 ``a``로 매개변수화되며, ``a``와 ``String``의 쌍과 동등합니다. 쌍의 문법은 최소한으로 간결합니다. 괄호 안에 두 항목을 쉼표로 구분해 넣기만 하면 됩니다.
+
+우리의 사상은 임의의 타입에서 어떤 ``Writer`` 타입으로 가는 함수입니다.
+
+[source,haskell]
+----
+a -> Writer b
+----
+
+합성은 흔히 **물고기 연산자(fish operator)**라 불리는 재미있는 중위 연산자로 선언하겠습니다.
+
+[source,haskell]
+----
+(>=>) :: (a -> Writer b) -> (b -> Writer c) -> (a -> Writer c)
+----
+
+이 연산자는 각각 함수인 두 인자를 받아 함수를 반환하는 함수입니다. 첫 번째 인자의 타입은 ``(a -> Writer b)``, 두 번째 인자의 타입은 ``(b -> Writer c)``, 그리고 반환값의 타입은 ``(a -> Writer c)``입니다.
+
+이 중위 연산자의 정의는 다음과 같습니다. 두 인자 ``m1``과 ``m2``가 물고기 모양 기호 양옆에 놓입니다.
+
+[source,haskell]
+----
+m1 >=> m2 = \x ->
+    let (y, s1) = m1 x
+        (z, s2) = m2 y
+    in (z, s1 ++ s2)
+----
+
+결과는 인자 ``x`` 하나를 받는 람다 함수입니다. 람다는 역슬래시(``\``)로 표기하는데, 그리스 문자 ``λ``에서 다리 하나가 떨어져 나간 모양이라고 생각하시면 됩니다.
+
+``let`` 표현식은 보조 변수를 선언할 때 사용합니다. 여기서는 ``m1``을 호출한 결과를 변수 쌍 ``(y, s1)``에 패턴 매칭하고, 첫 번째 패턴에서 얻은 ``y``를 인자로 ``m2``를 호출한 결과를 ``(z, s2)``에 매칭합니다.
+
+하스켈에서는 {cpp}처럼 접근자(accessor)를 쓰는 대신 쌍을 패턴 매칭으로 분해하는 것이 일반적입니다. 그 점을 제외하면 두 구현 사이에는 아주 직관적인 대응 관계가 성립합니다.
+
+``let`` 표현식의 전체 값은 ``in`` 절에서 지정합니다. 여기서는 첫 번째 성분이 ``z``이고 두 번째 성분이 두 문자열을 이어 붙인 ``s1 ++ s2``인 쌍입니다.
+
+이제 우리 범주의 항등 사상도 정의하겠습니다. 훨씬 나중에야 명확해질 이유 때문에, 이 함수의 이름은 ``return``이라고 붙이겠습니다.
+
+[source,haskell]
+----
+return :: a -> Writer a
+return x = (x, "")
+----
+
+완전성을 위해 꾸며진 함수 ``upCase``와 ``toWords``의 하스켈 버전도 작성해 보겠습니다.
+
+[source,haskell]
+----
+upCase :: String -> Writer String
+upCase s = (map toUpper s, "upCase ")
+----
+
+[source,haskell]
+----
+toWords :: String -> Writer [String]
+toWords s = (words s, "toWords ")
+----
+
+``map`` 함수는 {cpp}의 ``transform``에 해당합니다. 문자 단위 함수 ``toUpper``를 문자열 ``s``의 각 문자에 적용합니다. 보조 함수 ``words``는 표준 ``Prelude`` 라이브러리에 정의되어 있습니다.
+
+마지막으로 물고기 연산자의 도움을 받아 두 함수를 합성합니다.
+
+[source,haskell]
+----
+process :: String -> Writer [String]
+process = upCase >=> toWords
+----
+
+=== 클라이슬리 범주
+
+아마 눈치채셨겠지만, 이 범주는 제가 즉석에서 지어낸 것이 아닙니다. 이는 모나드에 기반한 범주인 **클라이슬리 범주(Kleisli category)**의 한 예입니다. 아직 모나드를 본격적으로 논의할 준비는 되지 않았지만, 모나드가 무엇을 할 수 있는지 맛보기로 보여 드리고 싶었습니다. 지금 당장의 제한된 목적에 맞추어 설명하자면, 클라이슬리 범주는 기반 프로그래밍 언어의 타입들을 대상으로 삼습니다. 타입 ``A``에서 타입 ``B``로 가는 사상은 ``A``에서 특정한 꾸밈(embellishment)을 거쳐 ``B``로부터 파생된 타입으로 가는 함수입니다. 각 클라이슬리 범주는 이러한 사상들을 합성하는 고유한 방식과, 그 합성에 대한 항등 사상을 정의합니다. (나중에 "꾸밈"이라는 다소 모호한 표현이 범주 위의 **자기 함자(endofunctor)** 개념에 대응한다는 사실을 알게 될 것입니다.)
+
+이번 장에서 범주의 토대로 사용한 특정 모나드는 **라이터 모나드(writer monad)**라고 부르며, 함수의 실행을 로깅하거나 추적하는 데 쓰입니다. 또한 이는 순수 계산 안에 효과를 내장하는 더 일반적인 메커니즘의 한 예이기도 합니다. 앞서 프로그래밍 언어의 타입과 함수를 집합의 범주 안에서 모델링할 수 있음을 보았습니다(늘 그렇듯 바텀은 무시하고 말입니다). 이번에는 이 모델을 살짝 다른 범주로 확장했습니다. 사상이 꾸며진 함수로 표현되고, 그 합성이 단순히 한 함수의 출력을 다른 함수의 입력으로 넘기는 것 이상의 일을 하는 범주입니다. 우리에게는 활용할 수 있는 자유도가 하나 더 생겼습니다. 바로 **합성 자체**입니다. 알고 보니 이 자유도야말로 명령형 언어에서 전통적으로 부수 효과로 구현해 온 프로그램들에 간결한 표시 의미론을 부여할 수 있게 해 주는 핵심 열쇠입니다.
+
+=== 도전 과제
+
+인자의 모든 가능한 값에 대해 정의되어 있지 않은 함수를 **부분 함수(partial function)**라고 합니다. 부분 함수는 수학적 의미의 온전한 함수가 아니므로 표준 범주 틀에 그대로 들어맞지 않습니다. 하지만 꾸며진 타입 ``optional``을 반환하는 함수로 표현할 수 있습니다.
+
+[source,cpp]
+----
+template<class A> class optional {
+    bool _isValid;
+    A    _value;
+public:
+    optional()    : _isValid(false) {}
+    optional(A v) : _isValid(true), _value(v) {}
+    bool isValid() const { return _isValid; }
+    A value() const { return _value; }
+};
+----
+
+예제로 꾸며진 함수 ``safe_root``의 구현을 보겠습니다.
+
+[source,cpp]
+----
+optional<double> safe_root(double x) {
+    if (x >= 0) return optional<double>{sqrt(x)};
+    else return optional<double>{};
+}
+----
+
+도전 과제는 다음과 같습니다.
+
+. 부분 함수를 위한 클라이슬리 범주를 구성해 보세요(합성과 항등 사상을 정의하세요).
+. 인자가 0이 아닐 때 유효한 역수를 반환하는 꾸며진 함수 ``safe_reciprocal``을 구현해 보세요.
+. ``safe_root``와 ``safe_reciprocal``을 합성하여, 가능할 때마다 ``sqrt(1/x)``를 계산하는 ``safe_root_reciprocal``을 구현해 보세요.
+
+=== 감사의 글
+
+초고를 읽고 {cpp}14의 고급 기능을 활용해 타입 추론을 이끌어 내는 영리한 ``compose`` 구현을 제공해 준 에릭 니블러(Eric Niebler)에게 감사드립니다. 덕분에 타입 특성(type traits)을 써서 같은 일을 하던 구식 템플릿 마법 절을 통째로 덜어 낼 수 있었습니다. 속이 다 시원하네요! 또한 중요한 논점들을 명확히 다듬는 데 도움이 된 유익한 의견을 준 거숌 베이저먼(Gershom Bazerman)에게도 감사를 전합니다.

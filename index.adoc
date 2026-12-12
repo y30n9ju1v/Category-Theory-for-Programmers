@@ -1,0 +1,120 @@
+= 프로그래머를 위한 범주론: Category Theory for Programmers
+Bartosz Milewski
+:doctype: book
+:encoding: utf-8
+:lang: ko
+:stem: latexmath
+:imagesdir: images
+:icons: font
+:toc: left
+:toclevels: 3
+:toc-title: 목차
+:sectnums:
+:sectnumlevels: 3
+:sectanchors:
+:sectlinks:
+:chapter-signifier!:
+:appendix-caption: 부록
+:figure-caption: 그림
+:table-caption: 표
+:listing-caption: 코드
+:example-caption: 예제
+:note-caption: 참고
+:tip-caption: 팁
+:important-caption: 중요
+:warning-caption: 주의
+:caution-caption: 경고
+:xrefstyle: short
+:source-highlighter: rouge
+
+// 표지 이미지 (필요 시 PDF/EPUB 빌드에서 활용)
+// :front-cover-image: image:cover.jpg[]
+
+// ============================================================================
+// 앞부분 (Front Matter)
+// ============================================================================
+
+include::00-preface.adoc[]
+
+// ============================================================================
+// 1부 (Part One: 범주, 타입, 대수적 자료형, 함자, 자연 변환)
+// ============================================================================
+
+[[part-1]]
+= 1부
+
+include::01-category-the-essence-of-composition.adoc[]
+
+include::02-types-and-functions.adoc[]
+
+include::03-categories-great-and-small.adoc[]
+
+include::04-kleisli-categories.adoc[]
+
+include::05-products-and-coproducts.adoc[]
+
+include::06-simple-algebraic-data-types.adoc[]
+
+include::07-functors.adoc[]
+
+include::08-functoriality.adoc[]
+
+include::09-function-types.adoc[]
+
+include::10-natural-transformations.adoc[]
+
+// ============================================================================
+// 2부 (Part Two: 선언형 프로그래밍, 극한, 자유 모노이드, 표현 가능 함자, 요네다)
+// ============================================================================
+
+[[part-2]]
+= 2부
+
+include::11-category-theory-and-declarative-programming.adoc[]
+
+include::12-limits-and-colimits.adoc[]
+
+include::13-free-monoids.adoc[]
+
+include::14-representable-functors.adoc[]
+
+include::15-the-yoneda-lemma.adoc[]
+
+include::16-yoneda-embedding.adoc[]
+
+// ============================================================================
+// 3부 (Part Three: 수반, 모나드, 코모나드, 대수, 끝/쌍대끝, 칸 확장, 토포스, 로비어 이론)
+// ============================================================================
+
+[[part-3]]
+= 3부
+
+include::17-its-all-about-morphisms.adoc[]
+
+include::18-adjunctions.adoc[]
+
+include::19-free-forgetful-adjunctions.adoc[]
+
+include::20-monads-programmers-definition.adoc[]
+
+include::21-monads-and-effects.adoc[]
+
+include::22-monads-categorically.adoc[]
+
+include::23-comonads.adoc[]
+
+include::24-f-algebras.adoc[]
+
+include::25-algebras-for-monads.adoc[]
+
+include::26-ends-and-coends.adoc[]
+
+include::27-kan-extensions.adoc[]
+
+include::28-enriched-categories.adoc[]
+
+include::29-topoi.adoc[]
+
+include::30-lawvere-theories.adoc[]
+
+include::31-monads-monoids-and-categories.adoc[]
