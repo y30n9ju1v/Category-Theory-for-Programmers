@@ -21,7 +21,7 @@ image::ch27-kan2.jpg[인덱스 범주에서 범주 C로 가는 도식 함자 D]
 .단원 범주 1을 경유하는 함자 K와 꼭짓점을 선택하는 함자 F
 image::ch27-kan15.jpg[단원 범주 1을 경유하는 함자 K와 꼭짓점을 선택하는 함자 F]
 
-이때 뿔은 latexmath:[F \circ K]에서 latexmath:[D]로 가는 자연 변환 latexmath:[\varepsilon]입니다. latexmath:[F \circ K]가 원래 사용했던 상수 함자 latexmath:[\Delta_c]와 정확히 같은 일을 한다는 점에 주목하세요. 다음 그림은 이 자연 변환을 보여 줍니다.
+이때 뿔은 latexmath:[F \circ K]에서 latexmath:[D]로 가는 자연 변환 latexmath:[\varepsilon]입니다. latexmath:[F \circ K]가 원래 사용했던 상수 함자 latexmath:[\Delta_c]와 정확히 같은 일을 한다는 점에 주목하십시오. 다음 그림은 이 자연 변환을 보여 줍니다.
 
 [[fig-ch27-kan3]]
 [caption="그림 27-3. "]
@@ -106,7 +106,7 @@ image::ch27-kan7.jpg[오른쪽 칸 확장의 보편 성질을 나타내는 도�
 \varepsilon :: D / K \circ K \to D
 ++++
 
-칸 확장에는 또 다른 해석도 있습니다. 함자 latexmath:[K]가 범주 latexmath:[\mathcal{I}]를 범주 latexmath:[\mathcal{A}] 안에 매장(embed)한다고 생각해 봅시다. 가장 단순한 경우로 latexmath:[\mathcal{I}]가 latexmath:[\mathcal{A}]의 부분 범주일 수 있습니다. 이때 latexmath:[\mathcal{I}]를 latexmath:[\mathcal{C}]로 보내는 함자 latexmath:[D]가 있습니다. 그렇다면 latexmath:[D]를 latexmath:[\mathcal{A}] 전체에서 정의되는 함자 latexmath:[F]로 확장할 수 있을까요? 이상적으로는 합성 latexmath:[F \circ K]가 latexmath:[D]와 동형이 되도록 확장하는 것이 좋을 것입니다. 다시 말해 latexmath:[F]가 latexmath:[D]의 정의역을 latexmath:[\mathcal{A}]로 넓히는 셈입니다. 하지만 완전한 동형 사상을 요구하는 것은 대개 너무 지나친 조건이므로, 그 절반만 요구해도 충분합니다. 바로 latexmath:[F \circ K]에서 latexmath:[D]로 가는 단방향 자연 변환 latexmath:[\varepsilon]입니다(왼쪽 칸 확장은 반대 방향을 선택합니다).
+칸 확장에는 또 다른 해석도 있습니다. 함자 latexmath:[K]가 범주 latexmath:[\mathcal{I}]를 범주 latexmath:[\mathcal{A}] 안에 매장(embed)한다고 생각해 봅시다. 가장 단순한 경우로 latexmath:[\mathcal{I}]가 latexmath:[\mathcal{A}]의 부분 범주일 수 있습니다. 이때 latexmath:[\mathcal{I}]를 latexmath:[\mathcal{C}]로 보내는 함자 latexmath:[D]가 있습니다. 그렇다면 latexmath:[D]를 latexmath:[\mathcal{A}] 전체에서 정의되는 함자 latexmath:[F]로 확장할 수 있겠습니까? 이상적으로는 합성 latexmath:[F \circ K]가 latexmath:[D]와 동형이 되도록 확장하는 것이 좋을 것입니다. 다시 말해 latexmath:[F]가 latexmath:[D]의 정의역을 latexmath:[\mathcal{A}]로 넓히는 셈입니다. 하지만 완전한 동형 사상을 요구하는 것은 대개 너무 지나친 조건이므로, 그 절반만 요구해도 충분합니다. 바로 latexmath:[F \circ K]에서 latexmath:[D]로 가는 단방향 자연 변환 latexmath:[\varepsilon]입니다(왼쪽 칸 확장은 반대 방향을 선택합니다).
 
 [[fig-ch27-kan6]]
 [caption="그림 27-7. "]
@@ -290,7 +290,7 @@ K \dashv \mathrm{Lan}_K I_{\mathcal{C}}
 .대상 a에서 함자 K의 치역으로 향하는 사상들을 포착하는 홈 함자 A(a, K -)
 image::ch27-kan13.jpg[대상 a에서 함자 K의 치역으로 향하는 사상들을 포착하는 홈 함자 A(a, K -)]
 
-이 홈 함자는 두 함자의 합성이라는 점에 주목하세요.
+이 홈 함자는 두 함자의 합성이라는 점에 주목하십시오.
 
 [stem]
 ++++
@@ -475,7 +475,7 @@ Lan k d a = exists i. (k i -> a, d i)
 data Lan k d a = forall i. Lan (k i -> a) (d i)
 ----
 
-이 자료구조를 해석해 보면, 명시되지 않은 어떤 ``i``들의 컨테이너를 받아 ``a``를 만들어 내는 함수와, 바로 그 ``i``들의 컨테이너를 함께 담고 있는 구조입니다. ``i``가 무엇인지 전혀 알 수 없으므로, 이 자료구조로 할 수 있는 유일한 일은 ``i``들의 컨테이너를 꺼낸 뒤 자연 변환을 이용해 함자 ``k``가 정의하는 컨테이너로 다시 포장하고, 그 함수를 호출해 ``a``를 얻는 것뿐입니다. 예를 들어 ``d``가 트리이고 ``k``가 리스트라면, 트리를 직렬화해서 리스트로 만든 뒤 그 리스트로 함수를 호출해 ``a``를 얻을 수 있습니다.
+이 자료 구조를 해석해 보면, 명시되지 않은 어떤 ``i``들의 컨테이너를 받아 ``a``를 만들어 내는 함수와, 바로 그 ``i``들의 컨테이너를 함께 담고 있는 구조입니다. ``i``가 무엇인지 전혀 알 수 없으므로, 이 자료 구조로 할 수 있는 유일한 일은 ``i``들의 컨테이너를 꺼낸 뒤 자연 변환을 이용해 함자 ``k``가 정의하는 컨테이너로 다시 포장하고, 그 함수를 호출해 ``a``를 얻는 것뿐입니다. 예를 들어 ``d``가 트리이고 ``k``가 리스트라면, 트리를 직렬화해서 리스트로 만든 뒤 그 리스트로 함수를 호출해 ``a``를 얻을 수 있습니다.
 
 왼쪽 칸 확장은 함자의 오른쪽 수반을 계산하는 데 사용할 수 있습니다. 곱 함자의 오른쪽 수반이 지수 대상이라는 사실을 알고 있으므로, 칸 확장을 이용해 이를 구현해 봅시다.
 
@@ -495,11 +495,11 @@ fromExp :: Exp a b -> (a -> b)
 fromExp (Lan f (I x)) = \a -> f (a, x)
 ----
 
-앞에서 일반적인 경우에 대해 설명했던 단계를 그대로 밟았다는 점에 주목하세요. (1) ``x``가 담긴 컨테이너(여기서는 단순한 자명한 항등 컨테이너)와 함수 ``f``를 꺼내고, (2) 항등 함자와 쌍 함자 사이의 자연 변환을 이용해 컨테이너를 다시 포장한 다음, (3) 함수 ``f``를 호출했습니다.
+앞에서 일반적인 경우에 대해 설명했던 단계를 그대로 밟았다는 점에 주목하십시오. (1) ``x``가 담긴 컨테이너(여기서는 단순한 자명한 항등 컨테이너)와 함수 ``f``를 꺼내고, (2) 항등 함자와 쌍 함자 사이의 자연 변환을 이용해 컨테이너를 다시 포장한 다음, (3) 함수 ``f``를 호출했습니다.
 
 === 자유 함자
 
-칸 확장의 흥미로운 응용 중 하나는 **자유 함자(free functor)**의 구성입니다. 이는 다음과 같은 실용적인 문제에 대한 해법입니다. 어떤 타입 생성자, 즉 대상에 대한 사상(mapping)이 있다고 합시다. 이 타입 생성자를 바탕으로 함자를 정의할 수 있을까요? 다시 말해, 사상에 대한 대응을 정의해 이 타입 생성자를 온전한 자기 함자로 확장할 수 있을까요?
+칸 확장의 흥미로운 응용 중 하나는 **자유 함자(free functor)**의 구성입니다. 이는 다음과 같은 실용적인 문제에 대한 해법입니다. 어떤 타입 생성자, 즉 대상에 대한 사상(mapping)이 있다고 합시다. 이 타입 생성자를 바탕으로 함자를 정의할 수 있겠습니까? 다시 말해, 사상에 대한 대응을 정의해 이 타입 생성자를 온전한 자기 함자로 확장할 수 있겠습니까?
 
 핵심 통찰은 타입 생성자를 정의역이 이산 범주인 함자로 기술할 수 있다는 점입니다. 이산 범주에는 항등 사상 외에 다른 사상이 전혀 없습니다. 범주 latexmath:[\mathcal{C}]가 주어지면 항등 사상이 아닌 모든 사상을 단순히 버리는 것만으로 언제든 이산 범주 latexmath:[|\mathcal{C}|]를 구성할 수 있습니다. 그러면 latexmath:[|\mathcal{C}|]에서 latexmath:[\mathcal{C}]로 가는 함자 latexmath:[F]는 단순한 대상들의 대응, 즉 하스켈에서 타입 생성자라 부르는 것이 됩니다. 또한 latexmath:[|\mathcal{C}|]를 latexmath:[\mathcal{C}]로 주입하는 표준 함자 latexmath:[J]가 존재하는데, 이는 대상(과 항등 사상)에 대해 항등입니다. 이때 latexmath:[J]를 따른 latexmath:[F]의 왼쪽 칸 확장이 존재한다면, 이는 latexmath:[\mathcal{C}]에서 latexmath:[\mathcal{C}]로 가는 함자가 됩니다.
 

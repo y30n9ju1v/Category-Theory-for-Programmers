@@ -1,0 +1,29 @@
+ifndef::imagesdir[:imagesdir: images]
+ifndef::stem[:stem: latexmath]
+ifndef::xrefstyle[:xrefstyle: short]
+
+[[colophon]]
+[colophon]
+== 판권 및 저작권 안내
+
+*프로그래머를 위한 범주론: Category Theory for Programmers*
+
+원저자::
+바르토시 밀레프스키(Bartosz Milewski)
+
+원문 연재::
+Bartosz Milewski's Programming Cafe — https://bartoszmilewski.com/2014/10/28/category-theory-for-programmers-the-preface/[Category Theory for Programmers: The Preface] 및 1부–3부 연재 글(서문 포함 총 32편, 2014년 10월–2017년 9월 연재)
+
+원문 보존 기준일::
+2026-12-12 기준 저자 블로그 아카이브
+
+한국어 번역·편집 및 변경 고지::
+이 한국어판은 바르토시 밀레프스키의 영문 블로그 원문을 한국어로 번역하고 출판용 AsciiDoc 형식으로 조판·편집한 2차 저작물입니다. 원문의 내용과 흐름을 충실히 유지하되, 단행본 가독성을 높이기 위해 각 장 말미에 흩어져 있던 블로그 형식의 감사의 글을 권두(<<acknowledgements, 감사의 글>>)로 통합하고, 수식·코드·교차 참조를 출판 기준에 맞추어 정비했습니다. 아울러 독자의 이해를 돕기 위해 커뮤니티 판 정오표(https://github.com/hmemcpy/milewski-ctfp-pdf[hmemcpy/milewski-ctfp-pdf] errata)를 참고하여 확인된 명백한 오기(예: 손더스 매클레인 저서명 등)를 바로잡고 필요한 곳에 역주를 덧붙였습니다.
+
+라이선스::
+이 책의 본문과 도식은 원저자 블로그 원문에 적용된 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 라이선스(https://creativecommons.org/licenses/by/4.0/[https://creativecommons.org/licenses/by/4.0/])를 따릅니다. 원저자 표기 및 변경 사항 고지 조건을 준수하면 영리적 목적을 포함하여 자유롭게 복제·배포·변형할 수 있습니다.
++
+이 한국어판은 저자 블로그 원문(CC BY 4.0)을 직접 번역·조판하여 제작했으며, 별도의 CC BY-SA 4.0 라이선스로 배포되는 커뮤니티 PDF 판(``hmemcpy/milewski-ctfp-pdf``)의 텍스트나 LaTeX 조판물, 재작성된 이미지를 복제하지 않았습니다.
+
+사진 및 삽화 출처::
+본문에 수록된 도식과 삽화의 대부분은 원저자 바르토시 밀레프스키가 직접 그린 자작 도식이며, 일부 사진과 인용 그림은 각 장의 원문 출처를 따릅니다.

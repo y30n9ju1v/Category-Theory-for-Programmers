@@ -19,7 +19,7 @@ ifndef::xrefstyle[:xrefstyle: short]
 p :: \mathcal{D}^{\mathrm{op}} \times \mathcal{C} \to \mathbf{Set}
 ++++
 
-수학자들은 이를 latexmath:[\mathcal{C}]에서 latexmath:[\mathcal{D}]로 가는 프로함자라고 부르며(순서가 뒤집혀 있음에 주의하세요), 빗금이 그어진 화살표 기호로 표기합니다.
+수학자들은 이를 latexmath:[\mathcal{C}]에서 latexmath:[\mathcal{D}]로 가는 프로함자라고 부르며(순서가 뒤집혀 있음에 주의하십시오), 빗금이 그어진 화살표 기호로 표기합니다.
 
 [stem]
 ++++
@@ -77,7 +77,7 @@ image::ch26-end.jpg[이자연 변환 alpha가 만족해야 하는 육각형 가�
 .자연 변환의 자연성 사각형 두 개와 함자성으로부터 이자연성 육각형이 유도되는 구조
 image::ch26-end-1.jpg[자연 변환의 자연성 사각형 두 개와 함자성으로부터 이자연성 육각형이 유도되는 구조]
 
-latexmath:[[\mathcal{C}^{\mathrm{op}} \times \mathcal{C}, \mathbf{Set}\]]에서의 자연 변환 latexmath:[\alpha]의 성분은 대상의 쌍으로 색인된 latexmath:[\alpha_{a\, b}]인 반면, 이자연 변환은 각 프로함자의 대각 원소들만 사상하므로 대상 하나로 색인된다는 점에 주목하세요.
+latexmath:[[\mathcal{C}^{\mathrm{op}} \times \mathcal{C}, \mathbf{Set}\]]에서의 자연 변환 latexmath:[\alpha]의 성분은 대상의 쌍으로 색인된 latexmath:[\alpha_{a\, b}]인 반면, 이자연 변환은 각 프로함자의 대각 원소들만 사상하므로 대상 하나로 색인된다는 점에 주목하십시오.
 
 === 끝
 
@@ -137,7 +137,7 @@ latexmath:[\pi]의 성분들은 끝의 **사영 사상(projection map)**이라�
 \pi_a :: \int_c p\, c\, c \to p\, a\, a
 ++++
 
-만약 latexmath:[\mathcal{C}]가 이산 범주(항등 사상 외에 다른 사상이 없는 범주)라면, 끝은 단순히 범주 latexmath:[\mathcal{C}] 전체에 걸친 ``p``의 모든 대각 항목들의 전역 곱(global product)이 된다는 점에 주목하세요. 잠시 뒤에 보겠지만, 더 일반적인 경우에도 끝과 이 곱 사이에는 동등자(equalizer)를 통한 관계가 성립합니다.
+만약 latexmath:[\mathcal{C}]가 이산 범주(항등 사상 외에 다른 사상이 없는 범주)라면, 끝은 단순히 범주 latexmath:[\mathcal{C}] 전체에 걸친 ``p``의 모든 대각 항목들의 전역 곱(global product)이 된다는 점에 주목하십시오. 잠시 뒤에 보겠지만, 더 일반적인 경우에도 끝과 이 곱 사이에는 동등자(equalizer)를 통한 관계가 성립합니다.
 
 하스켈에서 끝 공식은 전칭 양화사(universal quantifier)로 바로 번역됩니다.
 
@@ -219,7 +219,7 @@ rhoP :: Profunctor p => DiaProd p -> ProdP p
 rhoP (DiaProd paa) = rho paa
 ----
 
-``p``의 끝은 바로 이 두 함수의 동등자입니다. 동등자는 두 함수가 같은 값을 내는 가장 큰 부분집합을 골라낸다는 점을 기억하세요. 이 경우 동등자는 모든 대각 원소들의 곱 가운데 쐐기 도식이 가환하게 되는 부분집합을 골라냅니다.
+``p``의 끝은 바로 이 두 함수의 동등자입니다. 동등자는 두 함수가 같은 값을 내는 가장 큰 부분집합을 골라낸다는 점을 기억하십시오. 이 경우 동등자는 모든 대각 원소들의 곱 가운데 쐐기 도식이 가환하게 되는 부분집합을 골라냅니다.
 
 === 끝으로서의 자연 변환
 
@@ -237,7 +237,7 @@ forall a. f a -> g a
 \langle a, b \rangle \mapsto \mathcal{C}(F a, G b)
 ++++
 
-이 프로함자라는 점에 주목하세요. 따라서 그 끝을 살펴보는 것이 자연스럽습니다. 이에 대한 쐐기 조건은 다음과 같습니다.
+이 프로함자라는 점에 주목하십시오. 따라서 그 끝을 살펴보는 것이 자연스럽습니다. 이에 대한 쐐기 조건은 다음과 같습니다.
 
 [[fig-ch26-end1]]
 [caption="그림 26-5. "]
@@ -422,7 +422,7 @@ data DiagSum p = forall a. DiagSum (p a a)
 c^{F a}
 ++++
 
-(latexmath:[c^{F z}]가 latexmath:[z]에 대해 반변이므로 여기서는 반변 버전의 요네다 보조정리를 사용했다는 점에 주목하세요.) 이 지수 대상은 다음 홈 집합과 동형입니다.
+(latexmath:[c^{F z}]가 latexmath:[z]에 대해 반변이므로 여기서는 반변 버전의 요네다 보조정리를 사용했다는 점에 주목하십시오.) 이 지수 대상은 다음 홈 집합과 동형입니다.
 
 [stem]
 ++++
@@ -453,7 +453,7 @@ data Procompose q p a b where
   Procompose :: q a c -> p c b -> Procompose q p a b
 ----
 
-여기서는 일반화된 대수적 자료형(GADT) 문법을 사용했는데, GADT에서는 자유 타입 변수(여기서는 ``c``)가 자동으로 존재 양화됩니다. 따라서 (언커링된) 데이터 생성자 ``Procompose``는 다음과 동등합니다.
+여기서는 일반화된 대수적 자료형(GADT) 문법을 사용했는데, GADT에서는 자유 타입 변수(여기서는 ``c``)가 자동으로 존재 양화됩니다.footnote:[역주: 실제 ``Data.Profunctor.Composition`` 라이브러리에서는 첫 번째 인자가 반변, 두 번째 인자가 공변인 표준 규약에 맞추어 ``Procompose`` 생성자의 타입을 ``q c b -> p a c -> Procompose q p a b``로 정의하며, 이는 (q ∘ p) a b = ∫^c^ p a c × q c b에 대응합니다.] 따라서 (언커링된) 데이터 생성자 ``Procompose``는 다음과 동등합니다.
 
 [source,haskell]
 ----
@@ -466,4 +466,4 @@ exists c. (q a c, p c b)
 
 === 도전 과제
 
-. 쌍대끝에 대한 쌍대쐐기 조건(cowedge condition)을 명시적으로 적어 보세요.
+. 쌍대끝에 대한 쌍대쐐기 조건(cowedge condition)을 명시적으로 적어 보십시오.

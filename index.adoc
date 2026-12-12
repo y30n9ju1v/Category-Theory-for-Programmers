@@ -34,6 +34,10 @@ Bartosz Milewski
 // 앞부분 (Front Matter)
 // ============================================================================
 
+include::00a-colophon.adoc[]
+
+include::00b-acknowledgements.adoc[]
+
 include::00-preface.adoc[]
 
 // ============================================================================
