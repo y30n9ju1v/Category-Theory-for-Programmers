@@ -352,7 +352,6 @@ asciidoctor -a imagesdir=images -a stem=latexmath -o /tmp/check.html 01-category
 
 # 전체 도서 HTML 빌드
 asciidoctor -o /tmp/ctfp-ko.html index.adoc
-
-# 전체 도서 PDF 빌드 (한글 폰트 테마가 필요한 경우 별도 테마 지정)
-asciidoctor-pdf -o /tmp/ctfp-ko.pdf index.adoc
 ```
+
+PDF는 상위 `open-publishing-workspace`의 통합 `asciidoc-typst` 파이프라인에서 생성합니다.
