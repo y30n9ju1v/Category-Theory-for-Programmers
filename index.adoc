@@ -1,7 +1,6 @@
 = 프로그래머를 위한 범주론: Category Theory for Programmers
 Bartosz Milewski
-:translator: y30n9ju1v
-:translator-email: y30n9ju1v@gmail.com
+:translator: y30n9ju1v@gmail.com
 :doctype: book
 :encoding: utf-8
 :lang: ko
