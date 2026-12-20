@@ -130,7 +130,7 @@ image::ch22-assoc1.png[수평 합성 I_T o mu를 T^3에 적용해 T o T를 얻�
 
 [[fig-ch22-assoc2]]
 [caption="그림 22-3. "]
-.함자 범주 latexmath:[[\mathcal{C}, \mathcal{C}\]]에서 본 latexmath:[T^3]의 축약 경로
+.함자 범주 [C, C]에서 본 T³의 축약 경로
 image::ch22-assoc2.png[함자 범주 [C, C]에서 본 T^3의 축약 경로]
 
 다른 방법으로는 latexmath:[T^3]을 latexmath:[T^2 \circ T]의 합성으로 보고 여기에 latexmath:[\mu \circ T]를 적용할 수도 있습니다. 결과는 마찬가지로 latexmath:[T \circ T]가 되며, 이를 다시 latexmath:[\mu]로 축약해 latexmath:[T]를 얻습니다. 결합 법칙은 이 두 경로가 같은 결과를 내도록 요구합니다.
@@ -341,7 +341,7 @@ image::ch22-assocmon.png[범주론적 곱과 종결 대상을 갖춘 범주에�
 
 [[fig-ch22-monoid-1]]
 [caption="그림 22-7. "]
-.모노이드 범주 안의 모노이드 대상 latexmath:[m]과 사상 latexmath:[\mu], latexmath:[\eta]
+.모노이드 범주 안의 모노이드 대상 m과 사상 μ, η
 image::ch22-monoid-1.jpg[모노이드 범주 안의 모노이드 대상 m과 사상 mu, eta]
 
 이 사상들은 결합 법칙과 단위 법칙을 만족해야 하며, 이는 다음 가환 도식으로 표현됩니다.

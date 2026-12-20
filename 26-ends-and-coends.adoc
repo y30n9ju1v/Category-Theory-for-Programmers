@@ -67,7 +67,7 @@ dimap id f paa :: p a b
 
 [[fig-ch26-end]]
 [caption="그림 26-1. "]
-.이자연 변환 latexmath:[\alpha]가 만족해야 하는 육각형 가환 도식
+.이자연 변환 α가 만족해야 하는 육각형 가환 도식
 image::ch26-end.jpg[이자연 변환 alpha가 만족해야 하는 육각형 가환 도식]
 
 이 조건은 자연성 조건보다 엄밀하게 더 약합니다. 만약 latexmath:[\alpha]가 latexmath:[[\mathcal{C}^{\mathrm{op}} \times \mathcal{C}, \mathbf{Set}\]]에서의 자연 변환이었다면, 위 도식은 두 개의 자연성 사각형과 하나의 함자성 조건(프로함자 ``q``가 합성을 보존함)으로 구성할 수 있었을 것입니다.
@@ -241,7 +241,7 @@ forall a. f a -> g a
 
 [[fig-ch26-end1]]
 [caption="그림 26-5. "]
-.프로함자 latexmath:[\mathcal{C}(F -, G =)]의 끝이 만족하는 쐐기 조건과 자연성 조건의 일치
+.프로함자 C(F -, G =)의 끝이 만족하는 쐐기 조건과 자연성 조건의 일치
 image::ch26-end1.jpg[프로함자 C(F -, G =)의 끝이 만족하는 쐐기 조건과 자연성 조건의 일치]
 
 집합 latexmath:[\int_c \mathcal{C}(F c, G c)]에서 원소 하나를 골라 봅시다. 두 사영은 이 원소를 특정 변환의 두 성분으로 보냅니다. 이 두 성분을 다음과 같이 부릅시다.
